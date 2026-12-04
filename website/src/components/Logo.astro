@@ -1,0 +1,37 @@
+---
+import Mark from './Mark.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  /** Render as a link to the home page. */
+  link?: boolean;
+  class?: string;
+}
+const { link = true, class: className } = Astro.props;
+const Tag = link ? 'a' : 'span';
+---
+<Tag class:list={['logo', className]} href={link ? url() : undefined} aria-label={link ? 'ennoia, home' : undefined}>
+  <Mark size="2.6rem" />
+  <span class="wordmark" aria-hidden={link ? 'true' : undefined}>ennoia</span>
+</Tag>
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--ink);
+    text-decoration: none;
+    min-height: 2.75rem;
+  }
+  .logo:hover {
+    color: var(--ink);
+  }
+  .wordmark {
+    font-size: 1.5rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    /* optical alignment with the mark's center */
+    padding-bottom: 0.12em;
+  }
+</style>

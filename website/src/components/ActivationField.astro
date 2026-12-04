@@ -1,0 +1,125 @@
+---
+/**
+ * Hero artwork. A field of idle units stands for available computation;
+ * only the units along the canonical spiral are active, ending at the gold
+ * focal point. The spiral is the unchanged canonical path.
+ *
+ * Motion: on load, active units light in order along the path, once.
+ * Under prefers-reduced-motion the final state is shown immediately.
+ */
+import { activationField, FIELD_CENTRE } from '../brand/field';
+import { MARK_PATH, MARK_DOT } from '../brand/mark';
+
+interface Props {
+  class?: string;
+  /** Play the one-time activation sequence. */
+  animate?: boolean;
+}
+const { class: className, animate = true } = Astro.props;
+const { units, half } = activationField();
+const pad = 4;
+const vb = `${FIELD_CENTRE.x - half - pad} ${FIELD_CENTRE.y - half - pad} ${2 * (half + pad)} ${2 * (half + pad)}`;
+const fmt = (n: number) => +n.toFixed(2);
+---
+<div class:list={['field', className, { animate }]}>
+  <svg viewBox={vb} role="img" aria-labelledby="field-title" xmlns="http://www.w3.org/2000/svg">
+    <title id="field-title">A field of small idle units. Only the units along the ennoia spiral are lit, ending at a gold point.</title>
+    <g class="idle">
+      {units.filter((u) => u.level === 0).map((u) => <circle cx={u.x} cy={u.y} r="0.6" />)}
+    </g>
+    <g class="near">
+      {units.filter((u) => u.level === 1).map((u) => (
+        <circle cx={u.x} cy={u.y} r="0.95" style={`--d:${fmt(u.t)}`} />
+      ))}
+    </g>
+    <path class="trace" d={MARK_PATH} />
+    <g class="active">
+      {units.filter((u) => u.level === 2).map((u) => (
+        <circle cx={u.x} cy={u.y} r="1.35" style={`--d:${fmt(u.t)}`} />
+      ))}
+    </g>
+    <circle class="ring" cx={MARK_DOT.cx} cy={MARK_DOT.cy} r="7" />
+    <circle class="focus" cx={MARK_DOT.cx} cy={MARK_DOT.cy} r="3.2" />
+  </svg>
+</div>
+
+<style>
+  .field {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: var(--r-lg);
+    background: var(--violet);
+    padding: clamp(1.25rem, 4%, 2.5rem);
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .idle circle {
+    fill: var(--violet-light);
+    opacity: 0.38;
+  }
+  .near circle {
+    fill: var(--violet-light);
+    opacity: 0.85;
+  }
+  .trace {
+    fill: none;
+    stroke: var(--violet-light);
+    stroke-width: 0.45;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+  .active circle {
+    fill: var(--on-dark);
+  }
+  .ring {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 0.6;
+    opacity: 0.85;
+  }
+  .focus {
+    fill: var(--gold);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .animate .near circle {
+      animation: warm 520ms var(--ease) backwards;
+      animation-delay: calc(350ms + var(--d) * 1500ms);
+    }
+    .animate .active circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: activate 520ms var(--ease) backwards;
+      animation-delay: calc(250ms + var(--d) * 1500ms);
+    }
+    .animate .ring,
+    .animate .focus {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: arrive 600ms var(--ease) 1800ms backwards;
+    }
+  }
+
+  @keyframes activate {
+    from {
+      fill: var(--violet-light);
+      opacity: 0.38;
+      transform: scale(0.5);
+    }
+  }
+  @keyframes warm {
+    from {
+      opacity: 0.38;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+</style>

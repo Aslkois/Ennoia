@@ -1,26 +1,66 @@
 ---
-/* Source for og.png (1200×630). Rendered to an image by scripts/icons.mjs; not linked anywhere. */
-import '@fontsource-variable/bodoni-moda/standard.css';
-import '@fontsource-variable/commissioner';
-import '../../styles/global.css';
+/**
+ * Template for the 1200 x 630 social preview image. Rendered to
+ * public/og.png by scripts/icons.mjs. Not linked from the site.
+ */
+import Base from '../../layouts/Base.astro';
 import Mark from '../../components/Mark.astro';
-import Wordmark from '../../components/Wordmark.astro';
+import ActivationField from '../../components/ActivationField.astro';
 ---
-<html lang="en">
-  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>og</title></head>
-  <body>
-    <div class="og">
-      <Mark size="760px" line={2} class="og-mark" />
-      <Wordmark size="2.2rem" />
-      <p class="og-h">The architecture<br />of thought.</p>
-      <p class="og-s">Independent research into intelligence and computational efficiency.</p>
+<Base title="Social preview" description="Social preview template." bare>
+  <meta name="robots" content="noindex" slot="head" />
+  <div class="og">
+    <div class="copy">
+      <div class="logo">
+        <Mark size="64px" />
+        <span>ennoia</span>
+      </div>
+      <p class="title">Intelligence with less computation.</p>
+      <p class="sub">Independent research into more efficient AI architectures.</p>
     </div>
-  </body>
-</html>
+    <ActivationField class="art" animate={false} />
+  </div>
+</Base>
 <style>
-  body { margin: 0; }
-  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--parchment); padding: 56px 64px; box-sizing: border-box; display: grid; align-content: space-between; }
-  .og :global(.og-mark) { position: absolute; right: -150px; top: -150px; color: var(--obsidian); opacity: 0.9; }
-  .og-h { font-family: var(--serif); font-variation-settings: 'opsz' 96; font-size: 104px; line-height: 0.92; letter-spacing: -0.03em; margin: 0; position: relative; }
-  .og-s { font-family: var(--serif); font-variation-settings: 'opsz' 28; font-size: 28px; margin: 0; position: relative; max-width: 15em; }
+  .og {
+    width: 1200px;
+    height: 630px;
+    display: grid;
+    grid-template-columns: 1fr 470px;
+    gap: 64px;
+    align-items: center;
+    padding: 80px 80px;
+    background: var(--canvas);
+    overflow: hidden;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 40px;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    margin-bottom: 56px;
+  }
+  .logo span {
+    padding-bottom: 0.12em;
+  }
+  .title {
+    font-size: 68px;
+    font-weight: 650;
+    line-height: 1.03;
+    letter-spacing: -0.032em;
+    max-width: 11ch;
+    margin-bottom: 28px;
+  }
+  .sub {
+    font-size: 26px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--violet-dark);
+    max-width: 24ch;
+  }
+  .og :global(.art) {
+    width: 470px;
+  }
 </style>
