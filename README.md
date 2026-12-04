@@ -45,7 +45,6 @@ The repository's original software is licensed under the [GNU Affero General Pub
 
 ## Website
 
-An exploratory website and brand prototype lives in [`website/`](website/) and is published at
-[aslkois.github.io/Ennoia](https://aslkois.github.io/Ennoia/). It is not an official model
-announcement. Design decisions, build and deployment instructions are documented in
-[`website/DESIGN.md`](website/DESIGN.md).
+The project website lives in [`website/`](website/) and is published at
+[aslkois.github.io/Ennoia](https://aslkois.github.io/Ennoia/). The design specification, brand rules,
+and build and deployment instructions are in [`website/DESIGN.md`](website/DESIGN.md).

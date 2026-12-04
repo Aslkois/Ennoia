@@ -1,79 +1,270 @@
 ---
-import Wordmark from './Wordmark.astro';
-import { url } from '../lib/url';
-interface Props { tone?: 'light' | 'dark' }
-const { tone = 'light' } = Astro.props;
-const here = Astro.url.pathname.replace(/\/$/, '');
-const items = [
-  { href: url('research'), label: 'Research' },
-  { href: url('models'), label: 'Models' },
-  { href: url('about'), label: 'About' },
-  { href: url('brand'), label: 'Brand' },
+import Logo from './Logo.astro';
+import GitHubIcon from './GitHubIcon.astro';
+import { url, REPO } from '../lib/url';
+
+const links = [
+  { label: 'Research', href: url('research/') },
+  { label: 'Models', href: url('models/') },
+  { label: 'About', href: url('about/') },
 ];
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const isCurrent = (href: string) => here === href.replace(/\/?$/, '/');
 ---
-<header class:list={['nav', tone === 'dark' && 'on-dark-nav']}>
-  <a class="home" href={url()} aria-label="ennoia, home">
-    <Wordmark size="1.55rem" />
-  </a>
-  <nav aria-label="Primary">
-    <ul>
-      {items.map((i) => (
-        <li>
-          <a href={i.href} aria-current={here === i.href.replace(/\/$/, '') ? 'page' : undefined}>{i.label}</a>
+<header class="site-header" data-header>
+  <div class="container bar">
+    <Logo />
+    <nav class="nav" aria-label="Main">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-menu-toggle
+      >
+        <span class="menu-icon" aria-hidden="true"><span></span></span>
+        <span class="menu-label">Menu</span>
+      </button>
+      <ul class="links" id="site-menu" data-menu>
+        {links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
+          </li>
+        ))}
+        <li class="github">
+          <a href={REPO}>
+            <GitHubIcon />
+            GitHub
+          </a>
         </li>
-      ))}
-    </ul>
-  </nav>
+      </ul>
+    </nav>
+  </div>
 </header>
 
-<style>
-  .nav {
-    position: absolute;
-    inset: 0 0 auto 0;
-    z-index: 20;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    flex-wrap: wrap;
-    padding: 1.6rem var(--gutter);
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      const label = toggle.querySelector('.menu-label');
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+      header?.toggleAttribute('data-open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    matchMedia('(min-width: 48rem)').addEventListener('change', (e) => e.matches && setOpen(false));
   }
-  .on-dark-nav { color: var(--parchment); }
-  .home { text-decoration: none; display: inline-flex; padding: 0.25rem 0; }
-  ul {
+
+  // a hairline under the bar once the page has scrolled
+  if (header) {
+    const onScroll = () => header.toggleAttribute('data-scrolled', scrollY > 8);
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--canvas);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--t-med) var(--ease);
+  }
+  .site-header[data-scrolled],
+  .site-header[data-open] {
+    border-bottom-color: var(--line);
+  }
+  .bar {
     display: flex;
-    gap: clamp(1rem, 2.6vw, 2.5rem);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    height: var(--nav-h);
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    list-style: none;
     margin: 0;
     padding: 0;
-    list-style: none;
   }
-  nav a {
+  .links a {
     position: relative;
-    display: inline-block;
-    padding: 0.4rem 0;
-    font-size: 0.95rem;
-    font-weight: 430;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: 0.975rem;
+    font-weight: 500;
     text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
   }
-  nav a::before {
-    /* a small focal point, the mark's dot, marks the current page */
+  .links a:hover {
+    background: var(--violet-soft);
+    color: var(--violet-dark);
+  }
+  .links a[aria-current='page'] {
+    color: var(--violet);
+    font-weight: 600;
+  }
+  .links a[aria-current='page']::after {
     content: '';
     position: absolute;
-    left: 50%;
-    top: -0.2rem;
-    width: 5px;
-    height: 5px;
-    margin-left: -2.5px;
-    border-radius: 50%;
-    background: currentColor;
-    transform: scale(0);
-    transition: transform 0.4s var(--ease);
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.45rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--violet);
   }
-  nav a:hover::before { transform: scale(0.6); }
-  nav a[aria-current='page']::before { transform: scale(1); }
-  @media (max-width: 30rem) {
-    .nav { padding-top: 1.1rem; }
-    ul { gap: 1.1rem; }
-    nav a { font-size: 0.9rem; }
+  .links :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .github {
+    margin-left: var(--s-2);
+  }
+  .github a {
+    border: 1.5px solid var(--line-strong);
+    padding-inline: 0.85rem 1rem;
+  }
+  .github a:hover {
+    border-color: var(--violet);
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 2.75rem;
+      padding: 0 0.9rem;
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--r-sm);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.975rem;
+      font-weight: 600;
+      transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+    .menu-toggle:hover {
+      border-color: var(--violet);
+      background: var(--violet-soft);
+    }
+    .menu-icon {
+      position: relative;
+      width: 1.1rem;
+      height: 0.8rem;
+    }
+    .menu-icon::before,
+    .menu-icon::after,
+    .menu-icon span {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+      transition: transform var(--t-med) var(--ease), opacity var(--t-fast) var(--ease);
+    }
+    .menu-icon::before {
+      top: 0;
+    }
+    .menu-icon span {
+      top: calc(50% - 1px);
+    }
+    .menu-icon::after {
+      bottom: 0;
+    }
+    [aria-expanded='true'] .menu-icon::before {
+      transform: translateY(0.3rem) rotate(45deg);
+    }
+    [aria-expanded='true'] .menu-icon span {
+      opacity: 0;
+    }
+    [aria-expanded='true'] .menu-icon::after {
+      transform: translateY(-0.3rem) rotate(-45deg);
+    }
+
+    .links {
+      position: absolute;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: var(--s-2) var(--gutter) var(--s-5);
+      background: var(--canvas);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 24px -12px rgb(25 23 29 / 0.18);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-0.5rem);
+      transition:
+        opacity var(--t-med) var(--ease),
+        transform var(--t-med) var(--ease),
+        visibility 0s linear var(--t-med);
+    }
+    [data-open] .links {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--t-med) var(--ease),
+        transform var(--t-med) var(--ease),
+        visibility 0s;
+    }
+    .links li {
+      border-bottom: 1px solid var(--line);
+    }
+    .links a {
+      display: flex;
+      min-height: 3.25rem;
+      padding: 0 var(--s-2);
+      font-size: 1.0625rem;
+      border-radius: 0;
+    }
+    .links a[aria-current='page']::after {
+      left: 0;
+      right: auto;
+      top: 0.9rem;
+      bottom: 0.9rem;
+      width: 3px;
+      height: auto;
+      left: -0.75rem;
+    }
+    .github {
+      margin: var(--s-4) 0 0;
+      border-bottom: 0 !important;
+    }
+    .github a {
+      justify-content: center;
+      border-radius: var(--r-sm);
+    }
   }
 </style>

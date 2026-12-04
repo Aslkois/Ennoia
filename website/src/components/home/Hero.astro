@@ -1,222 +1,85 @@
 ---
-/**
- * Opening viewport. The artwork is a field of curves that all obey the
- * noetic law and all converge on the same focal point: many trains of
- * thought arriving at one concept. The brand line is the darkest of them.
- */
-import { noeticRaw } from '../../lib/fine';
-import { NOETIC } from '../../lib/marks';
-import { smoothPath, rng } from '../../lib/spiral';
-import Mark from '../Mark.astro';
-import { url } from '../../lib/url';
-
-const S = 980; // scale: raw curves are ~1 unit long
-const W = 1000, H = 1100;
-const FX = 600, FY = 470; // focal point in the artwork's coordinate system
-
-const place = (pts: { x: number; y: number }[], k = 1) =>
-  pts.map((p) => ({ x: FX + p.x * S * k, y: FY + p.y * S * k }));
-
-const r = rng(11);
-type Line = { d: string; layer: 0 | 1 | 2; o: number; delay: number };
-const lines: Line[] = [];
-const N = 34;
-for (let i = 0; i < N; i++) {
-  const heading = (NOETIC.heading ?? 0) + (i / N) * Math.PI * 2 + (r() - 0.5) * 0.25;
-  const A = 9 + r() * 3.5;
-  const C = A * (0.6 + r() * 0.3);
-  const k = 0.75 + r() * 0.55;
-  const pts = noeticRaw({ A, C, U: 1.01 + r() * 0.02, wob: (r() - 0.5) * 3, heading, end: 0.82 + r() * 0.12 });
-  lines.push({
-    d: smoothPath(place(pts, k), 10),
-    layer: (i % 3) as 0 | 1 | 2,
-    o: 0.22 + r() * 0.4,
-    delay: 0.15 + (i / N) * 1.4 + r() * 0.3,
-  });
-}
-const brand = smoothPath(place(noeticRaw({ ...NOETIC, end: 0.995 }), 1.08), 6);
-const layers = [0, 1, 2] as const;
+import ActivationField from '../ActivationField.astro';
+import GitHubIcon from '../GitHubIcon.astro';
+import { url, REPO } from '../../lib/url';
 ---
-<section class="hero" aria-labelledby="hero-title" data-progress>
-  <div class="art" aria-hidden="true">
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
-      {layers.map((L) => (
-        <g class={`layer layer-${L}`}>
-          {lines.filter((l) => l.layer === L).map((l) => (
-            <path d={l.d} pathLength="1" style={`--o:${l.o.toFixed(2)};--d:${l.delay.toFixed(2)}s`} />
-          ))}
-        </g>
-      ))}
-      <g class="layer layer-brand">
-        <path class="brand" d={brand} pathLength="1" />
-        <circle class="focus" cx={FX} cy={FY} r="7" />
-      </g>
-    </svg>
-  </div>
-
-  <p class="gloss" aria-hidden="true">
-    <span class="greek">ἔννοια</span>
-    <span class="gloss-def">a thought; a conception</span>
-  </p>
-
-  <div class="copy">
-    <h1 id="hero-title" class="display">
-      <span class="l1">The architecture</span>
-      <span class="l2">of thought.</span>
-    </h1>
-    <p class="lede">Independent research into intelligence and computational efficiency.</p>
-    <div class="actions">
-      <a class="action" href={url('research')}>
-        <Mark size="1.35em" line={1.4} cut="small" />
-        Explore our research
-      </a>
-      <a class="link" href="#philosophy">Read our philosophy</a>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container grid">
+    <div class="copy">
+      <h1 id="hero-title">Intelligence with less computation.</h1>
+      <p class="lead">Independent research into more efficient AI architectures.</p>
+      <p class="note">
+        Ennoia is an early-stage research project and a planned open-source model family. It studies how much
+        capability a model can reach for the computation it takes to train and run. No models or results have
+        been released yet.
+      </p>
+      <div class="actions">
+        <a class="button button-primary" href={url('research/')}>View research</a>
+        <a class="button button-secondary" href={REPO}>
+          <GitHubIcon />
+          Source on GitHub
+        </a>
+      </div>
+    </div>
+    <div class="art">
+      <ActivationField />
     </div>
   </div>
 </section>
 
 <style>
   .hero {
-    position: relative;
-    min-height: max(100svh, 40rem);
+    padding-block: clamp(2.5rem, 1rem + 5vw, 6rem) clamp(4rem, 2rem + 6vw, 8rem);
+  }
+  .grid {
     display: grid;
-    align-items: end;
-    padding: 8rem var(--gutter) calc(clamp(90px, 14vw, 230px) * 0.5 + clamp(2.5rem, 6vh, 4.5rem));
-    overflow: clip;
-    isolation: isolate;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: center;
   }
-
-  /* ---------- artwork ---------- */
+  h1 {
+    font-size: var(--fs-hero);
+    font-weight: 650;
+    letter-spacing: -0.032em;
+    line-height: 1.03;
+    max-width: 11ch;
+    margin-bottom: var(--s-5);
+  }
+  .lead {
+    font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--violet-dark);
+    max-width: 30rem;
+    margin-bottom: var(--s-4);
+  }
+  .note {
+    max-width: 33rem;
+    color: var(--ink-muted);
+    margin-bottom: var(--s-6);
+  }
   .art {
-    position: absolute;
-    z-index: -1;
-    top: -6vh;
-    right: -14vw;
-    width: min(92vw, 125vh);
-    height: 118vh;
-    color: var(--obsidian);
-    transform: translate3d(0, calc(var(--p, 0) * -14vh), 0);
-  }
-  .art svg { width: 100%; height: 100%; overflow: visible; }
-  .art path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.95;
-    stroke-linecap: round;
-  }
-  .layer-0 path { stroke: var(--olive); opacity: var(--o); }
-  .layer-1 path { stroke: var(--stone); opacity: calc(var(--o) + 0.25); }
-  .layer-2 path { stroke: var(--obsidian); opacity: calc(var(--o) * 0.55); }
-  .art .brand { stroke: var(--obsidian); stroke-width: 1.45; opacity: 1; }
-  .focus { fill: var(--obsidian); }
-
-  .layer {
-    transform-box: view-box;
-    transform-origin: 60% 42.7%;
+    width: 100%;
+    max-width: 34rem;
+    justify-self: end;
   }
 
-  /* one orchestrated moment: the field draws itself in, converging on the point */
-  :global(.js) .art path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: draw 2.6s var(--ease) var(--d, 0s) forwards;
-  }
-  :global(.js) .art .brand { animation-duration: 3.2s; animation-delay: 0.5s; }
-  :global(.js) .focus { opacity: 0; transform-box: fill-box; transform-origin: center; animation: arrive 1.2s var(--ease) 2.9s forwards; }
-
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes arrive {
-    from { opacity: 0; transform: scale(0.2); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  /* after the drawing, the layers turn very slowly against each other,
-     which reads as a slow deformation of the whole field */
-  @media (prefers-reduced-motion: no-preference) {
-    .layer-0 { animation: drift-a 90s ease-in-out 3s infinite alternate; }
-    .layer-1 { animation: drift-b 120s ease-in-out 3s infinite alternate; }
-    .layer-2 { animation: drift-c 70s ease-in-out 3s infinite alternate; }
-    .layer-0, .layer-1, .layer-2, .layer-brand {
-      translate: calc(var(--mx, 0) * var(--depth, 0px)) calc(var(--my, 0) * var(--depth, 0px));
-      transition: translate 1.2s var(--ease);
+  @media (max-width: 59.99rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .layer-0 { --depth: 14px; }
-    .layer-1 { --depth: -10px; }
-    .layer-2 { --depth: 22px; }
-    .layer-brand { --depth: 4px; }
+    .art {
+      justify-self: start;
+      max-width: 28rem;
+    }
   }
-  .hero.is-offscreen .layer { animation-play-state: paused; }
-  @keyframes drift-a { to { rotate: 7deg; } }
-  @keyframes drift-b { to { rotate: -9deg; } }
-  @keyframes drift-c { to { rotate: 4deg; scale: 1.03; } }
-
-  /* ---------- margin gloss ---------- */
-  .gloss {
-    position: absolute;
-    left: calc(var(--gutter) * 0.55);
-    top: 50%;
-    margin: 0;
-    display: flex;
-    gap: 1rem;
-    align-items: baseline;
-    writing-mode: vertical-rl;
-    transform: translateY(-50%) rotate(180deg);
-    color: var(--olive-ink);
-  }
-  .gloss .greek { font-size: 1.35rem; }
-  .gloss-def { font-family: var(--serif); font-style: italic; font-size: 0.95rem; font-variation-settings: 'opsz' 11; }
-
-  /* ---------- copy ---------- */
-  .copy { max-width: 70rem; padding-left: clamp(0rem, 3vw, 3rem); }
-  h1 { margin-bottom: clamp(1.5rem, 3.5vh, 2.5rem); }
-  h1 span { display: block; }
-  .l2 { padding-left: 1.04em; }
-  .lede { margin-bottom: 2.25rem; max-width: 19em; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; }
-
-  :global(.js) .copy > * {
-    opacity: 0;
-    translate: 0 0.6rem;
-    animation: rise 1.1s var(--ease) forwards;
-  }
-  :global(.js) .copy > :nth-child(1) { animation-delay: 0.1s; }
-  :global(.js) .copy > :nth-child(2) { animation-delay: 0.3s; }
-  :global(.js) .copy > :nth-child(3) { animation-delay: 0.45s; }
-  :global(.js) .copy > :focus-within { animation: none; opacity: 1; translate: 0 0; }
-  @keyframes rise { to { opacity: 1; translate: 0 0; } }
-
-  @media (max-width: 52rem) {
-    .hero { align-items: end; padding-top: 7rem; }
-    .art { right: -38vw; top: 2vh; width: 135vw; height: 80vh; }
-    .art path { stroke-width: 1.5; }
-    .art .brand { stroke-width: 2.3; }
-    .gloss { display: none; }
-    .copy { padding-left: 0; }
-    .l2 { padding-left: 0.6em; }
+  @media (min-width: 48rem) and (max-width: 59.99rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: var(--s-6);
+    }
+    .art {
+      justify-self: end;
+    }
   }
 </style>
-
-<script>
-  // pointer parallax: fine pointers only, and never with reduced motion
-  const hero = document.querySelector<HTMLElement>('.hero');
-  // the slow drift costs repaints, so it stops whenever the hero is off screen
-  if (hero) {
-    new IntersectionObserver(([e]) => hero.classList.toggle('is-offscreen', !e.isIntersecting)).observe(hero);
-  }
-  const ok = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  if (hero && ok.matches) {
-    let raf = 0;
-    hero.addEventListener('pointermove', (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = hero.getBoundingClientRect();
-        hero.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-        hero.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
-      });
-    });
-    hero.addEventListener('pointerleave', () => {
-      hero.style.setProperty('--mx', '0');
-      hero.style.setProperty('--my', '0');
-    });
-  }
-</script>

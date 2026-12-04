@@ -1,50 +1,38 @@
 ---
 /**
- * Renders a brand symbol. Lines use a non-scaling stroke so the hairline
- * stays the same physical weight at every size; at 32 px and below the
- * concept's small optical cut is used when it has one.
+ * The canonical ennoia mark. Geometry comes only from src/brand/mark.ts.
+ * Use on light surfaces (canvas, soft violet, white). Never rotate,
+ * animate, recolor or redraw it.
  */
-import { byId, type Shape } from '../lib/marks';
+import { MARK_VIEWBOX, MARK_PATH, MARK_STROKE_WIDTH, MARK_DOT, VIOLET, GOLD } from '../brand/mark';
+
 interface Props {
-  concept?: string;
-  shapes?: Shape[];
-  /** pixel size, or any CSS length */
-  size?: number | string;
-  /** base line weight in CSS pixels */
-  line?: number;
-  cut?: 'auto' | 'display' | 'small';
+  /** CSS length for width and height. */
+  size?: string;
+  /** Accessible name. Omit when the mark sits next to the wordmark. */
   label?: string;
   class?: string;
 }
-const { concept = 'noetic', shapes: given, size, line = 1.25, cut = 'auto', label, class: cls } = Astro.props;
-const c = byId(concept);
-const useSmall = cut === 'small' || (cut === 'auto' && typeof size === 'number' && size <= 32);
-const shapes = given ?? (useSmall && c.small ? c.small : c.shapes);
-const dim = typeof size === 'number' ? `${size}px` : size;
+const { size = '2rem', label, class: className } = Astro.props;
 ---
 <svg
-  class:list={['mark', cls]}
-  viewBox="0 0 100 100"
-  style={dim ? `width:${dim};height:${dim}` : undefined}
+  class:list={['mark', className]}
+  viewBox={MARK_VIEWBOX}
+  width={size}
+  height={size}
+  style={`width:${size};height:${size}`}
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
   focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
 >
-  {shapes.map((s) =>
-    s.kind === 'fill' ? (
-      <path d={s.d} fill="currentColor" opacity={s.opacity} />
-    ) : (
-      <path
-        d={s.d}
-        fill="none"
-        stroke="currentColor"
-        stroke-width={line * (s.w ?? 1)}
-        vector-effect="non-scaling-stroke"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        opacity={s.opacity}
-      />
-    )
-  )}
+  <path d={MARK_PATH} stroke={VIOLET} stroke-width={MARK_STROKE_WIDTH} fill="none" stroke-linecap="round" />
+  <circle cx={MARK_DOT.cx} cy={MARK_DOT.cy} r={MARK_DOT.r} fill={GOLD} />
 </svg>
+<style>
+  .mark {
+    flex: none;
+    overflow: visible;
+  }
+</style>

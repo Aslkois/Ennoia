@@ -1,0 +1,31 @@
+---
+/**
+ * Position of a tier in the planned family, lightest to flagship. An
+ * ordering taken from the README, not a measurement.
+ */
+interface Props {
+  level: number;
+  of?: number;
+}
+const { level, of = 4 } = Astro.props;
+---
+<span class="meter" role="img" aria-label={`Tier ${level} of ${of}`}>
+  {Array.from({ length: of }, (_, i) => <span class:list={{ on: i < level }} />)}
+</span>
+<style>
+  .meter {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .meter span {
+    width: 1.1rem;
+    height: 0.4rem;
+    border-radius: 2px;
+    border: 1.5px solid currentColor;
+    opacity: 0.6;
+  }
+  .meter .on {
+    background: currentColor;
+    opacity: 1;
+  }
+</style>

@@ -1,84 +1,111 @@
 ---
-/**
- * Section V. The four planned tiers, as published in the project README:
- * names and intended balance only. Nothing else about them exists yet.
- */
-import Folio from '../Folio.astro';
+import TierMeter from '../TierMeter.astro';
+import { family } from '../../lib/content';
 import { url } from '../../lib/url';
-import { family } from '../../lib/family';
 ---
-<section class="family on-olive" aria-labelledby="family-title">
-  <div class="head">
-    <Folio n="V" name="The model family" class="folio" />
-    <div>
-      <h2 id="family-title">Four names. <br />No models yet.</h2>
-      <p>
-        The family is planned in four tiers, each a different balance between capability and computational
-        cost. The names come from Greek philosophy. None of these models has been released, and none has
-        published weights, parameter counts, benchmarks or a release date.
-      </p>
-      <a class="link" href={url('models')}>About the model family</a>
+<section class="section surface-dark" id="models" aria-labelledby="models-title">
+  <div class="container">
+    <div class="head">
+      <div class="section-head">
+        <h2 id="models-title">The Ennoia model family</h2>
+        <p>
+          Four planned models, each aimed at a different balance of capability and computational cost. None has
+          been trained or released, and no sizes, benchmarks or release dates have been set.
+        </p>
+      </div>
+      <a class="details" href={url('models/')}>Model family details</a>
     </div>
+    <ul class="tiers">
+      {family.map((m) => (
+        <li class="tier">
+          <div class="top">
+            <span class="tier-name">{m.tier}</span>
+            <TierMeter level={m.level} />
+          </div>
+          <h3>Ennoia {m.name}</h3>
+          <p class="meaning">Greek for {m.meaning}</p>
+          <p class="status">Not released</p>
+        </li>
+      ))}
+    </ul>
   </div>
-
-  <ol class="stair" role="list">
-    {family.map((m, i) => (
-      <li style={`--i:${i}`}>
-        <span class="greek word" lang="grc">{m.greek}</span>
-        <span class="meta">
-          <span class="name">ennoia {m.name}</span>
-          <span class="gloss">{m.meaning}. {m.tier} tier.</span>
-          <span class="status">Not available</span>
-        </span>
-      </li>
-    ))}
-  </ol>
 </section>
 
 <style>
-  .family {
-    padding: clamp(6rem, 14vh, 10rem) var(--gutter) clamp(5rem, 12vh, 9rem);
-    overflow: hidden;
-  }
   .head {
-    display: grid;
-    grid-template-columns: minmax(3rem, 1fr) minmax(0, 5fr) minmax(0, 6fr);
-    column-gap: var(--gutter);
-    margin-bottom: clamp(3rem, 8vh, 6rem);
-  }
-  .head > div { max-width: 30rem; }
-  h2 { font-size: var(--t-5); font-variation-settings: 'opsz' 96; line-height: 0.95; letter-spacing: -0.025em; margin-bottom: 2rem; }
-  .head p { margin-bottom: 1.75rem; }
-
-  /* a staircase: each tier larger and further along than the last */
-  .stair { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-  .stair li {
     display: flex;
-    align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.5rem 2rem;
-    margin-left: calc(var(--i) * 13%);
-    border-top: var(--line) solid color-mix(in srgb, var(--obsidian) 35%, transparent);
-    padding-top: 0.4rem;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0 var(--s-6);
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 3.5rem);
   }
-  .word {
-    font-size: calc(2.6rem + var(--i) * clamp(1.1rem, 2.6vw, 2.6rem));
-    line-height: 1.05;
+  .head .section-head {
+    margin-bottom: 0;
   }
-  .meta { display: grid; font-size: var(--t-0); line-height: 1.45; }
-  .name { font-family: var(--serif); font-style: italic; font-size: 1.15rem; font-variation-settings: 'opsz' 28; text-transform: none; }
-  .status { margin-top: 0.2rem; }
-  .status::before {
-    content: '';
-    display: inline-block;
-    width: 0.8em; height: 0.8em;
-    margin-right: 0.45em;
-    vertical-align: -0.05em;
-    border: 1px solid currentColor;
-    border-radius: 50%;
+  .details {
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: var(--s-4);
   }
-  @media (max-width: 52rem) {
-    .head { grid-template-columns: 1fr; row-gap: 1.5rem; }
-    .stair li { margin-left: calc(var(--i) * 5%); }
+  .tiers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+  .tier {
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-5);
+    min-height: 15rem;
+    border: 1px solid var(--line-dark);
+    border-radius: var(--r-md);
+    background: var(--charcoal-raised);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    color: var(--violet-light);
+    margin-bottom: var(--s-7);
+  }
+  .tier-name {
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  h3 {
+    font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.625rem);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--s-1);
+  }
+  .meaning {
+    color: var(--on-dark-muted);
+    margin-bottom: var(--s-5);
+  }
+  .status {
+    margin-top: auto;
+  }
+
+  @media (max-width: 63.99rem) {
+    .tiers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tier {
+      min-height: 0;
+    }
+  }
+  @media (max-width: 29.99rem) {
+    .tiers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .top {
+      margin-bottom: var(--s-5);
+    }
   }
 </style>

@@ -5,4 +5,6 @@ export function url(path = '') {
   return p ? `${base}/${p}` : `${base}/`;
 }
 
+/** The public source repository. */
 export const REPO = 'https://github.com/Aslkois/Ennoia';
+export const LICENSE_URL = `${REPO}/blob/main/LICENSE`;

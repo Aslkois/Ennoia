@@ -1,22 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
 import { url } from '../lib/url';
 ---
-<Base title="Not found">
-  <section class="nf">
-    <Mark concept="noetic-unmarked" size="clamp(10rem, 30vw, 22rem)" line={1} class="nf-mark" />
-    <div>
-      <h1 class="display">This thought did not arrive.</h1>
-      <p class="lede">The page you asked for does not exist, or has moved.</p>
-      <a class="action" href={url()}><Mark size="1.35em" line={1.4} cut="small" />Return to the start</a>
+<Base title="Page not found" description="This page does not exist on the ennoia website.">
+  <section class="container nf">
+    <h1>Page not found</h1>
+    <p class="lead">The page you asked for does not exist. It may have moved when the site was redesigned.</p>
+    <div class="actions">
+      <a class="button button-primary" href={url()}>Go to the home page</a>
+      <a class="button button-secondary" href={url('research/')}>View research</a>
     </div>
   </section>
 </Base>
 <style>
-  .nf { min-height: 100svh; display: grid; grid-template-columns: auto 1fr; gap: var(--gutter); align-items: center; padding: 8rem var(--gutter) 4rem; }
-  .nf :global(.nf-mark) { color: var(--olive); }
-  .display { font-size: var(--t-5); margin-bottom: 1.5rem; }
-  .lede { margin-bottom: 2rem; }
-  @media (max-width: 52rem) { .nf { grid-template-columns: 1fr; } }
+  .nf {
+    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+    min-height: 55vh;
+  }
+  h1 {
+    margin-bottom: var(--s-4);
+  }
+  .lead {
+    color: var(--ink-muted);
+    max-width: 36rem;
+    margin-bottom: var(--s-6);
+  }
 </style>
