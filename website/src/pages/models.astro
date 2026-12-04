@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import { family } from '../lib/family';
+import { noeticPoints } from '../lib/marks';
+import { smoothPath } from '../lib/spiral';
+import { REPO } from '../lib/url';
+
+/**
+ * Placeholder for the model family. Only the names, meanings and intended
+ * tiers are public. Every other field is shown as not established.
+ */
+const fields = ['Parameter count', 'Architecture', 'Hardware requirements', 'Benchmarks', 'Release date'];
+
+// each tier is drawn as the noetic line taken further along its own curve:
+// an ordering of ambition, not a measurement
+const glyphs = [0.42, 0.62, 0.82, 0.985].map((end) => {
+  const g = noeticPoints({ end, margin: 10 });
+  const full = noeticPoints({ margin: 10 });
+  return { d: smoothPath(g.pts, 4), ghost: smoothPath(full.pts, 6) };
+});
+---
+<Base title="Models" description="The planned ennoia model family: Doxa, Logos, Gnosis and Sophia. No model is publicly available, and no specifications or release dates have been established.">
+  <header class="head">
+    <h1 class="display">The model <br />family.</h1>
+    <p class="notice">
+      <span class="notice-big">Not publicly available.</span>
+      <span>
+        No ennoia model has been trained for release. There are no weights, parameter counts, benchmarks or
+        release dates. The names and tiers below are plans, published in the project’s README.
+      </span>
+    </p>
+  </header>
+
+  <ol class="labels" role="list">
+    {family.map((m, i) => (
+      <li class="label" style={`--i:${i}`}>
+        <svg class="glyph" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="ghost" d={glyphs[i].ghost} />
+          <path d={glyphs[i].d} />
+        </svg>
+        <div class="title">
+          <p class="greek word" lang="grc">{m.greek}</p>
+          <h2>ennoia {m.name}</h2>
+          <p class="gloss">{m.meaning}. {m.tier} tier.</p>
+        </div>
+        <dl class="spec">
+          {fields.map((f) => (
+            <div>
+              <dt>{f}</dt>
+              <dd>Not established</dd>
+            </div>
+          ))}
+        </dl>
+      </li>
+    ))}
+  </ol>
+
+  <section class="note on-dark" aria-labelledby="note-title">
+    <h2 id="note-title">Why four tiers.</h2>
+    <div class="note-body">
+      <p>
+        Each name marks a different balance between capability and computational requirements, from a
+        lightweight model to a flagship. The ordering follows the Greek words themselves: belief, reason,
+        knowledge, wisdom.
+      </p>
+      <p>
+        The drawings above extend the same line further for each tier. They show an ordering, not a size,
+        and they will not be replaced with numbers until there are measurements to report.
+      </p>
+      <a class="link" href={REPO}>Follow progress in the repository</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 2rem var(--gutter);
+    align-items: end;
+    padding: clamp(9rem, 22vh, 13rem) var(--gutter) clamp(4rem, 10vh, 7rem);
+  }
+  .notice { display: grid; gap: 1rem; max-width: 28rem; margin: 0; }
+  .notice-big {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: var(--t-3);
+    font-variation-settings: 'opsz' 48;
+    line-height: 1.1;
+  }
+
+  .labels { list-style: none; margin: 0; padding: 0 var(--gutter); }
+  .label {
+    display: grid;
+    grid-template-columns: minmax(8rem, 2fr) minmax(0, 5fr) minmax(0, 4fr);
+    gap: 2rem var(--gutter);
+    align-items: center;
+    padding: 3rem 0;
+    border-top: var(--line) solid var(--obsidian);
+  }
+  .glyph { width: 100%; max-width: 12rem; overflow: visible; }
+  .glyph path { fill: none; stroke: var(--obsidian); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .glyph .ghost { stroke: var(--stone); stroke-dasharray: 2 5; }
+  .word { font-size: clamp(3rem, 7vw, 6.5rem); line-height: 1; margin: 0 0 0.75rem; }
+  h2 { font-size: var(--t-3); font-style: italic; font-variation-settings: 'opsz' 48; margin-bottom: 0.35rem; }
+  .gloss { color: var(--olive-ink); margin: 0; }
+  .spec { margin: 0; display: grid; }
+  .spec div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: var(--line) dotted color-mix(in srgb, var(--obsidian) 40%, transparent);
+    font-size: 0.92rem;
+  }
+  .spec dt { color: color-mix(in srgb, var(--obsidian) 80%, var(--parchment)); }
+  .spec dd { margin: 0; font-family: var(--serif); font-style: italic; font-variation-settings: 'opsz' 11; color: var(--olive-ink); }
+
+  .note {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 2rem var(--gutter);
+    padding: clamp(6rem, 14vh, 9rem) var(--gutter);
+  }
+  .note h2 { font-size: var(--t-5); font-style: normal; font-variation-settings: 'opsz' 96; letter-spacing: -0.02em; }
+  .note-body p { color: var(--lichen); }
+
+  @media (max-width: 60rem) {
+    .head, .note { grid-template-columns: 1fr; }
+    .label { grid-template-columns: 6rem 1fr; }
+    .spec { grid-column: 1 / -1; }
+  }
+</style>

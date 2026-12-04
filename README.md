@@ -42,3 +42,10 @@ Ennoia is in the foundational research phase. No trained models, weights, or ben
 ## License
 
 The repository's original software is licensed under the [GNU Affero General Public License v3.0](LICENSE). Model weights, datasets, and third-party components may be subject to separate licensing terms.
+
+## Website
+
+An exploratory website and brand prototype lives in [`website/`](website/) and is published at
+[aslkois.github.io/Ennoia](https://aslkois.github.io/Ennoia/). It is not an official model
+announcement. Design decisions, build and deployment instructions are documented in
+[`website/DESIGN.md`](website/DESIGN.md).

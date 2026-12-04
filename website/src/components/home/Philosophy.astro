@@ -1,0 +1,67 @@
+---
+/**
+ * Section IV. The quietest part of the page: one narrow column, smaller
+ * type, wide margins. The pace changes on purpose.
+ */
+import Folio from '../Folio.astro';
+import Mark from '../Mark.astro';
+const tenets = [
+  ['Independent.', 'ennoia answers to its research questions rather than to a product roadmap. Directions are chosen because they are worth understanding.'],
+  ['Reproducible.', 'Experiments record their hypotheses, configurations, hardware, baselines, measurements and limitations. Unsuccessful experiments are documented alongside successful ones.'],
+  ['Accessible.', 'Progress should not depend on industrial-scale infrastructure. The software is licensed under the GNU AGPL v3, so that it remains open for everyone who builds on it.'],
+  ['Rigorous.', 'Efficiency is weighed against quality, training and inference cost, memory, latency and throughput together, never against parameter count alone. Claims wait for evidence.'],
+];
+---
+<section class="philosophy" id="philosophy" aria-labelledby="philosophy-title">
+  <div class="margin">
+    <Folio n="IV" name="The philosophy" class="folio" />
+    <Mark concept="contour" size="5rem" line={1} class="furrow" />
+  </div>
+  <div class="column">
+    <h2 id="philosophy-title">
+      We would rather publish a careful negative result than an impressive claim no one can reproduce.
+    </h2>
+    <dl>
+      {tenets.map(([t, d]) => (
+        <div class="tenet">
+          <dt>{t}</dt>
+          <dd>{d}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .philosophy {
+    display: grid;
+    grid-template-columns: minmax(3rem, 1fr) minmax(0, 5fr) minmax(0, 5fr) minmax(0, 1fr);
+    column-gap: var(--gutter);
+    padding: clamp(9rem, 26vh, 16rem) var(--gutter) clamp(9rem, 26vh, 16rem);
+    background: var(--parchment);
+  }
+  .margin { grid-column: 1; display: grid; align-content: start; gap: 3rem; color: var(--olive-ink); }
+  .margin :global(.furrow) { color: var(--olive); }
+  .column { grid-column: 3; max-width: 30rem; }
+  h2 {
+    font-size: var(--t-3);
+    font-variation-settings: 'opsz' 48;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    margin-bottom: clamp(4rem, 10vh, 6rem);
+  }
+  dl { margin: 0; display: grid; gap: 2.4rem; }
+  dt {
+    font-family: var(--serif);
+    font-style: italic;
+    font-variation-settings: 'opsz' 28;
+    font-size: var(--t-2);
+    margin-bottom: 0.35rem;
+  }
+  dd { margin: 0; line-height: 1.7; color: color-mix(in srgb, var(--obsidian) 85%, var(--parchment)); }
+  @media (max-width: 60rem) {
+    .philosophy { grid-template-columns: 1fr; row-gap: 3rem; }
+    .margin, .column { grid-column: 1; }
+    .margin { grid-auto-flow: column; justify-content: space-between; align-items: end; }
+  }
+</style>

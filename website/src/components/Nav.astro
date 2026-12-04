@@ -1,0 +1,79 @@
+---
+import Wordmark from './Wordmark.astro';
+import { url } from '../lib/url';
+interface Props { tone?: 'light' | 'dark' }
+const { tone = 'light' } = Astro.props;
+const here = Astro.url.pathname.replace(/\/$/, '');
+const items = [
+  { href: url('research'), label: 'Research' },
+  { href: url('models'), label: 'Models' },
+  { href: url('about'), label: 'About' },
+  { href: url('brand'), label: 'Brand' },
+];
+---
+<header class:list={['nav', tone === 'dark' && 'on-dark-nav']}>
+  <a class="home" href={url()} aria-label="ennoia, home">
+    <Wordmark size="1.55rem" />
+  </a>
+  <nav aria-label="Primary">
+    <ul>
+      {items.map((i) => (
+        <li>
+          <a href={i.href} aria-current={here === i.href.replace(/\/$/, '') ? 'page' : undefined}>{i.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 20;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    padding: 1.6rem var(--gutter);
+  }
+  .on-dark-nav { color: var(--parchment); }
+  .home { text-decoration: none; display: inline-flex; padding: 0.25rem 0; }
+  ul {
+    display: flex;
+    gap: clamp(1rem, 2.6vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    position: relative;
+    display: inline-block;
+    padding: 0.4rem 0;
+    font-size: 0.95rem;
+    font-weight: 430;
+    text-decoration: none;
+  }
+  nav a::before {
+    /* a small focal point, the mark's dot, marks the current page */
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.2rem;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform 0.4s var(--ease);
+  }
+  nav a:hover::before { transform: scale(0.6); }
+  nav a[aria-current='page']::before { transform: scale(1); }
+  @media (max-width: 30rem) {
+    .nav { padding-top: 1.1rem; }
+    ul { gap: 1.1rem; }
+    nav a { font-size: 0.9rem; }
+  }
+</style>

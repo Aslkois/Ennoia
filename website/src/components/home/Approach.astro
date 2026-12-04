@@ -1,0 +1,229 @@
+---
+/**
+ * Section II. An editorial spread: a pinned plate on the left whose figure
+ * changes as each research direction passes the middle of the screen, and
+ * a staggered column of entries on the right. Without JavaScript, or on
+ * narrow screens, each entry carries its own figure instead.
+ */
+import Folio from '../Folio.astro';
+import Illustration from '../Illustration.astro';
+import { architecture, adaptive, training, representation, accessible } from '../../lib/illustrations';
+
+const directions = [
+  {
+    title: 'Model architecture',
+    stand: 'The shape of a model decides what each unit of computation can do.',
+    body: 'We study how a network’s structure affects capability per unit of compute: how layers share information, what is reused and what is recomputed. Parameter count is one measure of a model, and rarely the most interesting one.',
+    q: 'Which structural choices still matter once a model is trained well?',
+    art: architecture(),
+    alt: 'Parallel lines that twist into an ordered vortex around a single point.',
+  },
+  {
+    title: 'Adaptive computation',
+    stand: 'Not every problem deserves the same effort.',
+    body: 'A model that spends as much computation on a trivial step as on a difficult one wastes most of it. We are interested in conditional execution: models that decide where effort is needed and spend it there.',
+    q: 'Can a model learn when to think harder, and can we verify that it does?',
+    art: adaptive(),
+    alt: 'Horizontal threads that run straight in places and loop tightly in others.',
+  },
+  {
+    title: 'Training efficiency',
+    stand: 'How much does each example teach?',
+    body: 'Most of the cost of training is data passing through a model. We look at how the choice and order of data, and the method of optimisation, change what a model learns from each step.',
+    q: 'How much of a typical training run is actually necessary?',
+    art: training(),
+    alt: 'Contour lines of a basin, with one wandering route and one direct route to its floor.',
+  },
+  {
+    title: 'Information representation',
+    stand: 'What a model holds, and how compactly it holds it.',
+    body: 'Representations, numerical precision and quantisation decide how much memory a model needs for what it knows. We study how far precision can fall before understanding begins to degrade.',
+    q: 'Where is the point at which compression starts to cost capability?',
+    art: representation(),
+    alt: 'Scattered points on the left that settle onto three smooth curves on the right.',
+  },
+  {
+    title: 'Accessible computing',
+    stand: 'Capable models on ordinary machines.',
+    body: 'Progress that depends only on industrial-scale infrastructure leaves most people out of it. We treat memory, latency and hardware requirements as measures of quality, not as afterthoughts.',
+    q: 'What can be done well on a single consumer machine?',
+    art: accessible(),
+    alt: 'One large faint spiral, and many small copies of it scattered across the page.',
+  },
+];
+---
+<section class="approach" id="approach" aria-labelledby="approach-title">
+  <header class="head">
+    <Folio n="II" name="The approach" class="folio" />
+    <h2 id="approach-title">Five directions, <br />one question.</h2>
+    <p class="intro">
+      Each direction asks the same thing from a different side: where computation is spent, and
+      what it buys. None of them is a finished result.
+    </p>
+  </header>
+
+  <div class="spread">
+    <div class="plate" aria-hidden="true">
+      <div class="plate-inner">
+        {directions.map((d, i) => (
+          <figure class:list={['fig', i === 0 && 'is-active']} data-i={i}>
+            <div class="slot"></div>
+            <figcaption>{d.title}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <ol class="entries" role="list">
+      {directions.map((d, i) => (
+        <li class="entry" data-i={i} style={`--shift:${[0, 14, 5, 19, 9][i]}%`}>
+          <figure class="inline-fig">
+            <Illustration art={d.art} label={d.alt} />
+          </figure>
+          <h3>{d.title}</h3>
+          <p class="stand">{d.stand}</p>
+          <p class="body">{d.body}</p>
+          <p class="open"><em>Open question.</em> {d.q}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .approach {
+    position: relative;
+    padding: clamp(6rem, 14vh, 10rem) var(--gutter) clamp(4rem, 10vh, 8rem);
+  }
+  .head {
+    display: grid;
+    grid-template-columns: minmax(3rem, 1fr) minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: var(--gutter);
+    align-items: end;
+    margin-bottom: clamp(4rem, 12vh, 9rem);
+  }
+  .head :global(.folio) { align-self: start; padding-top: 0.8rem; color: var(--olive-ink); }
+  h2 { font-size: var(--t-5); font-variation-settings: 'opsz' 96; letter-spacing: -0.025em; line-height: 0.95; }
+  .intro { color: var(--olive-ink); margin: 0 0 0.5rem; max-width: 24em; }
+
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 6vw, 7rem);
+  }
+
+  /* ---------- the pinned plate ---------- */
+  .plate { display: none; }
+  .plate-inner {
+    position: sticky;
+    top: 10vh;
+    height: 80vh;
+    display: grid;
+  }
+  .fig {
+    grid-area: 1 / 1;
+    margin: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease);
+  }
+  .slot { display: grid; place-items: center; min-height: 0; height: 100%; }
+  .fig :global(.illo) { max-height: 68vh; width: auto; height: 100%; margin-inline: auto; aspect-ratio: 1; }
+  .fig figcaption {
+    font-family: var(--serif);
+    font-style: italic;
+    font-variation-settings: 'opsz' 11;
+    color: var(--olive-ink);
+    padding-top: 1rem;
+    border-top: var(--line) solid color-mix(in srgb, var(--obsidian) 20%, transparent);
+  }
+  .fig.is-active { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fig :global(path) {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.6s var(--ease) calc(min(var(--i), 30) * 18ms);
+    }
+    .fig.is-active :global(path) { stroke-dashoffset: 0; }
+    .fig :global(circle) { opacity: 0; transition: opacity 0.6s var(--ease) 0.7s; }
+    .fig.is-active :global(circle) { opacity: 1; }
+  }
+
+  /* ---------- entries ---------- */
+  .entries { list-style: none; margin: 0; padding: 0; grid-column: 1 / -1; }
+  .entry {
+    padding: 0 0 clamp(4rem, 12vh, 8rem);
+    max-width: 34rem;
+  }
+  .inline-fig { margin: 0 0 2rem; max-width: 22rem; }
+  h3 {
+    font-size: var(--t-4);
+    font-style: italic;
+    font-variation-settings: 'opsz' 72;
+    margin-bottom: 1.25rem;
+  }
+  .stand {
+    font-family: var(--serif);
+    font-variation-settings: 'opsz' 28;
+    font-size: var(--t-2);
+    line-height: 1.3;
+    margin-bottom: 1.25rem;
+  }
+  .body { color: color-mix(in srgb, var(--obsidian) 86%, var(--parchment)); }
+  .open {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: var(--line) solid color-mix(in srgb, var(--obsidian) 22%, transparent);
+    font-size: 0.98rem;
+  }
+  .open em { font-family: var(--serif); font-variation-settings: 'opsz' 11; font-size: 1.05em; }
+
+  /* desktop with scripting: the plate takes over from the inline figures */
+  @media (min-width: 60rem) {
+    :global(.js) .plate { display: block; }
+    :global(.js) .entries { grid-column: 2; }
+    :global(.js) .inline-fig { display: none; }
+    :global(.js) .entry {
+      min-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-left: var(--shift);
+      padding-bottom: 0;
+    }
+    .entries { columns: 2; column-gap: clamp(2rem, 6vw, 7rem); }
+    :global(.js) .entries { columns: auto; }
+    .entry { break-inside: avoid; }
+  }
+  @media (max-width: 52rem) {
+    .head { grid-template-columns: 1fr; row-gap: 1.5rem; }
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.approach');
+  if (section) {
+    const figs = Array.from(section.querySelectorAll<HTMLElement>('.fig'));
+    // the plate reuses each entry's own figure rather than shipping it twice
+    section.querySelectorAll<SVGSVGElement>('.inline-fig svg').forEach((svg, i) => {
+      const copy = svg.cloneNode(true) as SVGSVGElement;
+      copy.removeAttribute('role');
+      copy.removeAttribute('aria-label');
+      copy.setAttribute('aria-hidden', 'true');
+      figs[i]?.querySelector('.slot')?.append(copy);
+    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const i = (e.target as HTMLElement).dataset.i;
+          figs.forEach((f) => f.classList.toggle('is-active', f.dataset.i === i));
+        }
+      },
+      { rootMargin: '-48% 0px -48% 0px' }
+    );
+    section.querySelectorAll('.entry').forEach((el) => io.observe(el));
+  }
+</script>

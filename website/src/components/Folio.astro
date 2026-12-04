@@ -1,0 +1,24 @@
+---
+/** Section numeral and name, set in the margin like a room label in an exhibition. */
+interface Props { n: string; name: string; class?: string }
+const { n, name, class: cls } = Astro.props;
+---
+<p class:list={['folio-label', cls]}>
+  <span class="num"><span class="visually-hidden">Section </span>{n}</span>
+  <span class="name">{name}</span>
+</p>
+
+<style>
+  .folio-label {
+    margin: 0;
+    display: grid;
+    gap: 0.3rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-variation-settings: 'opsz' 11;
+    line-height: 1.2;
+    max-width: 8em;
+  }
+  .num { font-size: var(--t-2); font-variation-settings: 'opsz' 28; }
+  .name { font-size: 0.95rem; }
+</style>

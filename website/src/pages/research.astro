@@ -1,0 +1,298 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { REPO } from '../lib/url';
+
+/**
+ * Research interests only. Nothing on this page describes an experiment,
+ * a result, or an unreleased architecture.
+ */
+const areas = [
+  {
+    id: 'architecture',
+    title: 'Model architecture and parameter efficiency',
+    why: 'Two models with the same number of parameters can differ widely in what they can do. The structure of a network, how its parts share and reuse information, decides how much capability each parameter and each operation provides.',
+    questions: [
+      'Which structural choices still matter once a model is trained well?',
+      'Where does a model spend parameters that it does not need?',
+    ],
+    evidence: 'Comparisons at matched training and inference compute, against well-tuned baselines, reported with variance across runs.',
+  },
+  {
+    id: 'adaptive',
+    title: 'Adaptive computation and conditional execution',
+    why: 'Most models spend the same computation on every input, however easy. Models that decide how much work a step needs could spend effort where it changes the answer.',
+    questions: [
+      'Can a model learn when to think harder, and can that decision be verified?',
+      'What does adaptivity cost in latency, memory and engineering complexity?',
+    ],
+    evidence: 'Quality against average and worst-case compute per input, not only average savings.',
+  },
+  {
+    id: 'training',
+    title: 'Training efficiency and data utilisation',
+    why: 'Training cost is dominated by data passing through a model. The choice, order and reuse of data, and the optimiser, change how much is learned from each step.',
+    questions: [
+      'How much of a typical training run is necessary for a given quality?',
+      'When does repeating data help, and when does it only add cost?',
+    ],
+    evidence: 'Learning curves against total training compute, with the data and settings needed to reproduce them.',
+  },
+  {
+    id: 'inference',
+    title: 'Inference optimisation and memory management',
+    why: 'A model is trained once and run many times. For most people, the cost and speed of running a model decide whether it is usable at all.',
+    questions: [
+      'Which parts of inference are bound by memory rather than arithmetic?',
+      'How much memory does a model need for long inputs, and can that grow more slowly?',
+    ],
+    evidence: 'Latency, throughput and peak memory on named hardware, alongside the quality of the outputs.',
+  },
+  {
+    id: 'precision',
+    title: 'Numerical precision and quantisation',
+    why: 'Lower numerical precision reduces memory and increases speed, but at some point it starts to cost understanding. Where that point lies, and why, is not well understood.',
+    questions: [
+      'Where does compression begin to cost capability, and on which kinds of task first?',
+      'Can models be trained to tolerate low precision from the start?',
+    ],
+    evidence: 'Quality across precisions on the same evaluation suite, with the failures described as well as the averages.',
+  },
+  {
+    id: 'hardware',
+    title: 'Hardware-aware computation',
+    why: 'An operation that is cheap on paper can be slow on real hardware, and the reverse. Designs that respect how ordinary processors and graphics cards actually work can be faster without being smaller.',
+    questions: [
+      'What runs well on a single consumer machine, and what prevents the rest?',
+      'Which architectural choices are cheap in theory but expensive in practice?',
+    ],
+    evidence: 'Measurements on widely available hardware, with configurations published so others can repeat them.',
+  },
+  {
+    id: 'evaluation',
+    title: 'Evaluating capabilities and limitations',
+    why: 'Efficiency claims mean little without honest measurement of what a model can and cannot do. Evaluation is research in its own right, not a final step.',
+    questions: [
+      'Which evaluations reflect capability rather than familiarity with the test?',
+      'How should a result report what a model fails at?',
+    ],
+    evidence: 'Evaluation code and settings released with any reported number, and limitations stated beside results.',
+  },
+];
+
+const index = [
+  ['adaptive computation', 'adaptive'],
+  ['architecture', 'architecture'],
+  ['baselines', 'method'],
+  ['compression', 'precision'],
+  ['conditional execution', 'adaptive'],
+  ['consumer hardware', 'hardware'],
+  ['data, reuse of', 'training'],
+  ['evaluation', 'evaluation'],
+  ['failures, documenting', 'method'],
+  ['hardware', 'hardware'],
+  ['inference', 'inference'],
+  ['latency', 'inference'],
+  ['limitations', 'evaluation'],
+  ['memory', 'inference'],
+  ['parameter efficiency', 'architecture'],
+  ['precision, numerical', 'precision'],
+  ['quantisation', 'precision'],
+  ['reproducibility', 'method'],
+  ['throughput', 'inference'],
+  ['training efficiency', 'training'],
+] as const;
+const letters = [...new Set(index.map(([t]) => t[0]))];
+const record = ['Hypothesis', 'Configuration', 'Hardware', 'Baselines', 'Measurements', 'Limitations', 'Outcome, including failure'];
+---
+<Base title="Research" description="ennoia's research interests: architecture, adaptive computation, training efficiency, inference, precision, hardware and evaluation. No results have been published yet.">
+  <header class="page-head">
+    <h1 class="display">An index of open questions.</h1>
+    <div class="head-note">
+      <p class="lede">
+        ennoia’s research is at an early stage. This page lists what is being studied and why, not what has
+        been found.
+      </p>
+      <p class="small status">
+        <Mark size={16} />
+        No experimental results have been published.
+      </p>
+    </div>
+  </header>
+
+  <div class="journal">
+    <nav class="index" aria-labelledby="index-title">
+      <div class="index-inner">
+        <h2 id="index-title">Index</h2>
+        {letters.map((l) => (
+          <div class="letter">
+            <span class="initial" aria-hidden="true">{l}</span>
+            <ul>
+              {index.filter(([t]) => t[0] === l).map(([t, id]) => (
+                <li><a href={`#${id}`}>{t}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </nav>
+
+    <div class="entries">
+      {areas.map((a) => (
+        <article class="entry" id={a.id} aria-labelledby={`${a.id}-t`}>
+          <h2 id={`${a.id}-t`}>{a.title}</h2>
+          <p class="why">{a.why}</p>
+          <div class="cols">
+            <div>
+              <h3>Questions</h3>
+              <ul class="questions">
+                {a.questions.map((q) => <li>{q}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h3>What would count as evidence</h3>
+              <p>{a.evidence}</p>
+            </div>
+          </div>
+          <p class="state small">Open. Nothing published.</p>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <section class="method on-dark" id="method" aria-labelledby="method-title">
+    <div class="method-text">
+      <h2 id="method-title">How an experiment is recorded.</h2>
+      <p>
+        Every experiment, successful or not, is written up against the same record. A failed experiment
+        with a complete record is more useful than a success that cannot be repeated.
+      </p>
+      <p>
+        Efficiency is reported against quality, training and inference cost, memory, latency and
+        throughput, never against parameter count alone.
+      </p>
+    </div>
+    <figure class="record" aria-label="The fields of an experiment record. The record shown is blank.">
+      <div class="sheet">
+        <p class="sheet-title">Experiment record</p>
+        <dl>
+          {record.map((f) => (
+            <div class="field">
+              <dt>{f}</dt>
+              <dd><span class="visually-hidden">blank</span></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <figcaption class="small">The template, shown blank. No records are published yet.</figcaption>
+    </figure>
+  </section>
+
+  <section class="follow" aria-labelledby="follow-title">
+    <Mark concept="noetic-unmarked" size="clamp(6rem, 14vw, 11rem)" line={1} class="follow-mark" />
+    <div>
+      <h2 id="follow-title">Findings will appear here when there are findings to report.</h2>
+      <p>Until then, the source repository is the place to follow the work as it happens.</p>
+      <a class="action" href={REPO}>
+        <Mark size="1.35em" line={1.4} cut="small" />
+        Follow the repository on GitHub
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 2rem var(--gutter);
+    align-items: end;
+    padding: clamp(9rem, 22vh, 13rem) var(--gutter) clamp(4rem, 10vh, 7rem);
+    border-bottom: var(--line) solid var(--obsidian);
+    margin-inline: var(--gutter);
+    padding-inline: 0;
+  }
+  .page-head .display { font-size: clamp(3.2rem, 8.4vw, 8.6rem); }
+  .status { display: flex; gap: 0.6rem; align-items: center; color: var(--olive-ink); margin: 0; }
+
+  .journal {
+    display: grid;
+    grid-template-columns: minmax(12rem, 3fr) minmax(0, 9fr);
+    gap: var(--gutter);
+    padding: 0 var(--gutter);
+  }
+
+  /* the index: set like the back of a book */
+  .index-inner {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 3rem 0;
+    columns: 1;
+  }
+  .index h2 { font-size: var(--t-2); font-style: italic; font-variation-settings: 'opsz' 28; margin-bottom: 1.5rem; }
+  .letter { display: grid; grid-template-columns: 1.6rem 1fr; margin-bottom: 0.7rem; break-inside: avoid; }
+  .initial { font-family: var(--serif); font-variation-settings: 'opsz' 28; color: var(--olive-ink); line-height: 1.5; }
+  .index ul { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.5; }
+  .index a { text-decoration: none; }
+  .index a:hover { text-decoration: underline; }
+
+  .entries { padding: 3rem 0 6rem; border-left: var(--line) solid color-mix(in srgb, var(--obsidian) 25%, transparent); padding-left: var(--gutter); }
+  .entry { padding: 2rem 0 5rem; scroll-margin-top: 2rem; }
+  .entry + .entry { border-top: var(--line) solid color-mix(in srgb, var(--obsidian) 18%, transparent); padding-top: 3rem; }
+  .entry h2 { font-size: var(--t-4); font-variation-settings: 'opsz' 72; max-width: 16em; margin-bottom: 1.5rem; }
+  .entry:nth-child(odd) h2 { font-style: italic; }
+  .why { font-family: var(--serif); font-variation-settings: 'opsz' 24; font-size: var(--t-2); line-height: 1.38; max-width: 30em; margin-bottom: 2.5rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--gutter); max-width: 56rem; }
+  .cols h3 { font-family: var(--sans); font-size: 0.9rem; font-weight: 560; letter-spacing: 0.01em; margin-bottom: 0.75rem; }
+  .questions { margin: 0; padding-left: 1.1rem; }
+  .questions li { margin-bottom: 0.6rem; }
+  .questions li::marker { content: '? '; font-family: var(--serif); color: var(--olive-ink); }
+  .state { margin-top: 2rem; color: var(--olive-ink); }
+
+  .method {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3rem var(--gutter);
+    padding: clamp(6rem, 14vh, 9rem) var(--gutter);
+    align-items: center;
+  }
+  .method h2 { font-size: var(--t-5); font-variation-settings: 'opsz' 96; letter-spacing: -0.02em; margin-bottom: 2rem; }
+  .method-text p { color: var(--lichen); }
+  .record { margin: 0; }
+  .sheet {
+    background: var(--parchment);
+    color: var(--obsidian);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    transform: rotate(-1.2deg);
+    box-shadow: 18px 22px 0 -6px var(--moss);
+  }
+  .sheet-title { font-family: var(--serif); font-style: italic; font-size: var(--t-2); font-variation-settings: 'opsz' 28; margin-bottom: 1.5rem; }
+  .field { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; align-items: end; padding: 0.55rem 0; }
+  .field dt { font-size: 0.85rem; color: var(--olive-ink); }
+  .field dd { margin: 0; border-bottom: var(--line) solid color-mix(in srgb, var(--obsidian) 40%, transparent); height: 1.4rem; }
+  .record figcaption { margin-top: 2rem; color: var(--stone); }
+
+  .follow {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3rem var(--gutter);
+    align-items: center;
+    padding: clamp(6rem, 14vh, 9rem) var(--gutter);
+    max-width: 75rem;
+  }
+  .follow :global(.follow-mark) { color: var(--olive); }
+  .follow h2 { font-size: var(--t-4); font-variation-settings: 'opsz' 72; max-width: 16em; margin-bottom: 1.25rem; }
+  .follow p { margin-bottom: 2rem; }
+
+  @media (max-width: 60rem) {
+    .page-head, .method, .follow { grid-template-columns: 1fr; }
+    .journal { grid-template-columns: 1fr; }
+    .index-inner { position: static; max-height: none; columns: 2; column-gap: 2rem; padding-bottom: 1rem; }
+    .index h2 { column-span: all; }
+    .entries { border-left: 0; padding-left: 0; border-top: var(--line) solid var(--obsidian); }
+    .cols { grid-template-columns: 1fr; }
+    .field { grid-template-columns: 8rem 1fr; }
+  }
+</style>
