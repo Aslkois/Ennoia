@@ -23,7 +23,7 @@ Design dials:
 | --- | --- | --- |
 | Energy | 2 of 3 | A confident hero and one working demonstration; everything else quiet |
 | Rhythm | 2 of 3 | One container and spacing scale, a different composition per section |
-| Motion | 2 of 3 | Hover and menu transitions, and the demonstration's bars responding to input |
+| Motion | 2 of 3 | Hover and menu transitions, the demonstration's bars responding to input, and a 1.5 s homepage introduction once per session |
 
 ## 2. References
 
@@ -66,7 +66,9 @@ Measured path bounds (without stroke): x 28.93 to 96.59, y 23.83 to 99.12, cente
 ### Rules
 
 - Preserve the path, stroke width (3.5 in a 120 box), round caps and focal point exactly.
-- Never regenerate, redraw, simplify, rotate, mirror, skew, distort or animate the mark.
+- Never regenerate, redraw, simplify, rotate, mirror, skew, distort or animate the mark. The one exception
+  is the homepage introduction (section 11), which traces the canonical path, unchanged, from its outer end
+  inward and then sets the focal point. Nothing else about the mark moves or changes.
 - Never add curves, outlines, glows, gradients, shadows or calligraphic strokes.
 - The whole symbol is one color. There is no accent color in the mark.
 - Deep violet `#65508B` on light surfaces; light violet `#A994CC` on dark surfaces. In the site the mark
@@ -265,8 +267,26 @@ KV cache and runtime overhead are excluded and the panel says so. The note at
   `cubic-bezier(0.2, 0, 0, 1)`.
 - The demonstration bars animate between values because the change is the information.
 - No scroll-triggered reveals, parallax, looping animation, cursor effects or loading screens. Text is
-  visible on first paint.
-- Under `prefers-reduced-motion: reduce` every transition is removed. The site is complete without motion.
+  visible on first paint, except during the homepage introduction below.
+- Homepage introduction (`src/components/HeroIntro.astro`, gated by `IntroGate.astro`), about 1.5 s:
+  1. The mark is traced along its path in the center of the window, then the focal point is set.
+  2. A 1 px `--border` frame appears around it and grows, width then height, to the exact box of the hero
+     section. The frame is the hero's own `clip-path`, so it becomes the hero instead of being swapped
+     for it. Its bottom edge lands on the section rule below the hero; the other edges then fade out.
+  3. The mark travels into the memory demonstration, which opens from where it lands, while the
+     headline, lead and actions settle in (12 px rise and fade, in reading order). The navigation and
+     the rest of the page fade in last.
+  - Moves use `cubic-bezier(0.65, 0, 0.35, 1)`; reveals use the site easing. Only transform, opacity
+    and clip-path change, so there is no layout shift, and the settled page is identical to the page
+    without the introduction. Positions are measured every frame, so font loading and resizing cannot
+    leave the frame short of the hero.
+  - Plays once per browser session (a session cookie, `ennoia-intro`). Never under
+    `prefers-reduced-motion`, when the page opens at an anchor, in a background tab, scrolled, or with
+    cookies blocked. The decision is made in `<head>` before first paint, so nothing flashes.
+  - Any scroll, key, pointer or touch input ends it at once. If its script never runs, the page appears
+    after 2.5 s anyway.
+- Under `prefers-reduced-motion: reduce` every transition is removed and the introduction does not play.
+  The site is complete without motion.
 
 ## 12. Accessibility
 

@@ -4,6 +4,8 @@ import Icon from '../components/Icon.astro';
 import MemoryDemo from '../components/MemoryDemo.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import TierScale from '../components/TierScale.astro';
+import IntroGate from '../components/IntroGate.astro';
+import HeroIntro from '../components/HeroIntro.astro';
 import { directions, family, record } from '../lib/content';
 import { url, REPO } from '../lib/url';
 
@@ -11,6 +13,7 @@ const pad = Math.max(...record.map(([k]) => k.length)) + 2;
 const recordYaml = record.map(([k, v]) => `${(k + ':').padEnd(pad)}${v}`).join('\n');
 ---
 <Base description="Ennoia is an independent research project and a planned family of open-source language models, studying how much capability a model can reach for the computation it takes to train and run.">
+  <IntroGate slot="head" />
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero-grid">
       <div class="hero-copy">
@@ -26,6 +29,7 @@ const recordYaml = record.map(([k, v]) => `${(k + ':').padEnd(pad)}${v}`).join('
       </div>
       <MemoryDemo />
     </div>
+    <HeroIntro />
   </section>
 
   <section class="section rule" aria-labelledby="research-title">
@@ -100,6 +104,7 @@ const recordYaml = record.map(([k, v]) => `${(k + ':').padEnd(pad)}${v}`).join('
 
 <style>
   .hero {
+    position: relative;
     padding-block: clamp(2.5rem, 1rem + 5vw, 5.5rem) clamp(3.5rem, 7vw, 6rem);
   }
   .hero-grid {

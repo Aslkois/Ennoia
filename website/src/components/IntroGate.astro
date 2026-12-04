@@ -1,0 +1,27 @@
+---
+/**
+ * Decides before first paint whether the homepage introduction plays, so the
+ * page never shows the hero and then hides it. Once per browser session (a session cookie), never
+ * under prefers-reduced-motion, never when the page opens at an anchor or in a
+ * background tab. See HeroIntro.astro and DESIGN.md, section 11.
+ */
+const path = import.meta.env.BASE_URL;
+---
+<script is:inline define:vars={{ path }}>
+  (function () {
+    var root = document.documentElement;
+    if (location.hash || document.visibilityState === 'hidden') return;
+    if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.CSS || !CSS.supports('clip-path', 'inset(0 round 1px)')) return;
+    // A cookie without an expiry lasts for the browser session, across tabs.
+    // If cookies are blocked the introduction is skipped rather than repeated.
+    if (/(?:^|; )ennoia-intro=1/.test(document.cookie)) return;
+    document.cookie = 'ennoia-intro=1; path=' + path + '; SameSite=Lax';
+    if (!/(?:^|; )ennoia-intro=1/.test(document.cookie)) return;
+    root.classList.add('intro');
+    // If the animation never starts, show the page as it is.
+    setTimeout(function () {
+      if (!root.classList.contains('intro-running')) root.classList.remove('intro');
+    }, 2500);
+  })();
+</script>
