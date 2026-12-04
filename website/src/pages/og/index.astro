@@ -5,15 +5,19 @@
  */
 import Base from '../../layouts/Base.astro';
 import Mark from '../../components/Mark.astro';
+import Tessellation from '../../components/Tessellation.astro';
 ---
 <Base title="Social preview" description="Social preview template." bare>
   <meta name="robots" content="noindex" slot="head" />
   <div class="og">
-    <div class="logo"><Mark size="1.75em" /><span>ennoia</span></div>
-    <div>
-      <p class="title">Intelligence with less computation.</p>
-      <p class="sub">Independent research into model architecture and computational efficiency, and a planned family of open-source language models.</p>
+    <div class="copy">
+      <div class="logo"><Mark size="1.75em" /><span>ennoia</span></div>
+      <div>
+        <p class="title">Intelligence with less computation.</p>
+        <p class="sub">Independent research into more efficient AI architectures.</p>
+      </div>
     </div>
+    <Tessellation class="og-art" still fx={0.52} fy={0.5} cell={126} />
   </div>
 </Base>
 <script is:inline>
@@ -21,15 +25,27 @@ import Mark from '../../components/Mark.astro';
 </script>
 <style>
   .og {
+    position: relative;
     width: 1200px;
     height: 630px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 72px 80px 80px;
     background: #101010;
     color: #eeeeee;
     overflow: hidden;
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 600px;
+    height: 100%;
+    padding: 72px 0 80px 80px;
+  }
+  .og :global(.og-art) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 660px;
+    right: 0;
   }
   .og :global(.mark) {
     color: #a994cc;
@@ -47,17 +63,15 @@ import Mark from '../../components/Mark.astro';
     padding-bottom: 0.1em;
   }
   .title {
-    font-size: 84px;
+    font-size: 76px;
     font-weight: 650;
     line-height: 1;
-    letter-spacing: -0.04em;
-    max-width: 11ch;
+    letter-spacing: -0.045em;
   }
   .sub {
-    margin-top: 32px;
-    font-size: 28px;
+    margin-top: 28px;
+    font-size: 26px;
     line-height: 1.4;
     color: #a0a0a0;
-    max-width: 34em;
   }
 </style>
