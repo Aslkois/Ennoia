@@ -1,0 +1,230 @@
+---
+/** Appearance selector: System, Light, Dark. See DESIGN.md, section 5. */
+import Icon from './Icon.astro';
+
+const options = [
+  { value: 'system', label: 'System', icon: 'system' },
+  { value: 'light', label: 'Light', icon: 'sun' },
+  { value: 'dark', label: 'Dark', icon: 'moon' },
+] as const;
+---
+<div class="theme" data-theme-menu>
+  <button
+    class="trigger"
+    type="button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="theme-menu"
+    data-trigger
+  >
+    {options.map((o) => <span class="current" data-show={o.value}><Icon name={o.icon} /></span>)}
+    <span class="sr-only">Appearance: <span data-current-label>System</span></span>
+  </button>
+  <div class="menu" id="theme-menu" role="menu" aria-label="Appearance" hidden data-menu>
+    {options.map((o) => (
+      <button type="button" role="menuitemradio" aria-checked={o.value === 'system' ? 'true' : 'false'} tabindex="-1" data-value={o.value}>
+        <Icon name={o.icon} />
+        <span class="label">{o.label}</span>
+        <Icon name="check" class="tick" />
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  const KEY = 'ennoia-appearance';
+  type Pref = 'system' | 'light' | 'dark';
+  const root = document.documentElement;
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const labels: Record<Pref, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+
+  const isPref = (v: unknown): v is Pref => v === 'system' || v === 'light' || v === 'dark';
+  let pref: Pref = isPref(root.dataset.themePref) ? root.dataset.themePref : 'system';
+
+  function apply() {
+    const dark = pref === 'dark' || (pref === 'system' && media.matches);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.themePref = pref;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#101010' : '#fafafa';
+    document.querySelectorAll<HTMLElement>('[data-theme-menu]').forEach((el) => {
+      el.querySelectorAll<HTMLElement>('[data-value]').forEach((item) =>
+        item.setAttribute('aria-checked', String(item.dataset.value === pref)),
+      );
+      const label = el.querySelector('[data-current-label]');
+      if (label) label.textContent = labels[pref];
+    });
+  }
+
+  function choose(next: Pref) {
+    pref = next;
+    try {
+      localStorage.setItem(KEY, next);
+    } catch {
+      // storage unavailable: the choice holds for this page only
+    }
+    apply();
+  }
+
+  media.addEventListener('change', () => pref === 'system' && apply());
+  // another tab changed the preference
+  addEventListener('storage', (e) => {
+    if (e.key === KEY && isPref(e.newValue)) {
+      pref = e.newValue;
+      apply();
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-theme-menu]').forEach((wrap) => {
+    const trigger = wrap.querySelector<HTMLButtonElement>('[data-trigger]')!;
+    const menu = wrap.querySelector<HTMLElement>('[data-menu]')!;
+    const items = [...menu.querySelectorAll<HTMLButtonElement>('[data-value]')];
+
+    const open = (focus: 'current' | 'first' | 'last' = 'current') => {
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      const target =
+        focus === 'first' ? items[0] : focus === 'last' ? items[items.length - 1] : items.find((i) => i.dataset.value === pref);
+      (target ?? items[0]).focus();
+    };
+    const close = (returnFocus = true) => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (returnFocus) trigger.focus();
+    };
+
+    trigger.addEventListener('click', () => (menu.hidden ? open() : close()));
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        open('first');
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        open('last');
+      }
+    });
+    items.forEach((item, i) => {
+      item.addEventListener('click', () => {
+        choose(item.dataset.value as Pref);
+        close();
+      });
+      item.addEventListener('keydown', (e) => {
+        const move = (to: number) => {
+          e.preventDefault();
+          items[(to + items.length) % items.length].focus();
+        };
+        if (e.key === 'ArrowDown') move(i + 1);
+        else if (e.key === 'ArrowUp') move(i - 1);
+        else if (e.key === 'Home') move(0);
+        else if (e.key === 'End') move(items.length - 1);
+        else if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        } else if (e.key === 'Tab') close(false);
+      });
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!wrap.contains(e.target as Node)) close(false);
+    });
+  });
+
+  apply();
+</script>
+
+<style>
+  .theme {
+    position: relative;
+  }
+  .trigger {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-2);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  .trigger:hover,
+  .trigger[aria-expanded='true'] {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .current {
+    grid-area: 1 / 1;
+    display: none;
+  }
+  :global(:root:not([data-theme-pref])) .current[data-show='system'],
+  :global([data-theme-pref='system']) .current[data-show='system'],
+  :global([data-theme-pref='light']) .current[data-show='light'],
+  :global([data-theme-pref='dark']) .current[data-show='dark'] {
+    display: block;
+  }
+
+  .menu {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    right: 0;
+    z-index: 60;
+    min-width: 10rem;
+    padding: 0.3125rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: light-dark(var(--bg), var(--surface));
+    box-shadow: 0 12px 32px -8px var(--shadow);
+    transform-origin: top right;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu:not([hidden]) {
+      animation: menu-in var(--t-med) var(--ease);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  [role='menuitemradio'] {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0 0.625rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: left;
+  }
+  [role='menuitemradio']:hover,
+  [role='menuitemradio']:focus-visible {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  [role='menuitemradio']:focus-visible {
+    outline-offset: -2px;
+  }
+  [role='menuitemradio'][aria-checked='true'] {
+    color: var(--text);
+  }
+  .label {
+    flex: 1;
+  }
+  .menu :global(.tick) {
+    visibility: hidden;
+    color: var(--brand);
+  }
+  [aria-checked='true'] :global(.tick) {
+    visibility: visible;
+  }
+</style>

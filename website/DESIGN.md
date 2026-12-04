@@ -1,382 +1,314 @@
 # Ennoia website design specification
 
-This is the authoritative design specification for the Ennoia website and brand assets. Any change to
-the site should follow it. If a change needs a rule to be different, update this document in the same
-pull request.
+The authoritative design specification for the Ennoia website and brand assets. Follow it for any
+change to `website/`. When a change needs a rule to be different, change the rule here in the same
+pull request and say why.
 
 - Live site: https://aslkois.github.io/Ennoia/
-- Source: `website/` (Astro, TypeScript, static output)
+- Source: `website/` (Astro, TypeScript, static output, deployed by `.github/workflows/pages.yml`)
 
 ## 1. Positioning
 
 Ennoia is an independent AI research project and a planned open-source model family focused on
-computational efficiency and model architecture.
+computational efficiency and model architecture. The site should read as a mature, independent
+technology project: precise, calm, approachable to researchers, developers and contributors.
 
-The site should read as a mature, well-maintained open-source project: established, recognizable,
-approachable and technically credible. The reference point is the grounded character of long-lived
-open-source projects such as Debian, not their branding or interfaces.
+It is not a philosophical journal, a scientific exhibition, a design agency, a SaaS startup or a
+university department. The brand is the distinctive part. The interface uses established conventions
+and earns its quality through execution: type, spacing, borders, states and content.
 
-Ennoia is not a philosophical institution, a scientific exhibition, a luxury brand or a design agency.
-Originality comes from the identity (the mark, violet and gold, the activation field) and from the
-research, not from unconventional interface design.
+Design dials:
 
-Design dials (used to judge whether a change fits):
-
-| Dial | Value | Meaning here |
+| Dial | Value | In practice |
 | --- | --- | --- |
-| Energy | 2 of 3 | Confident hero and color blocks; everything else calm |
-| Rhythm | 2 of 3 | Consistent containers and spacing, with a different composition per section |
-| Motion | 1 to 2 of 3 | Hover and menu transitions, plus one hero sequence that plays once |
+| Energy | 2 of 3 | A confident hero and one working demonstration; everything else quiet |
+| Rhythm | 2 of 3 | One container and spacing scale, a different composition per section |
+| Motion | 2 of 3 | Hover and menu transitions, and the demonstration's bars responding to input |
 
-## 2. Logo
+## 2. References
+
+These set the quality bar. Take the listed influence, not the interface.
+
+| Site | Take | Leave |
+| --- | --- | --- |
+| [obsidian.md](https://obsidian.md/) | Neutral dark surfaces, restrained violet, large confident sans headlines, product-first compositions | The gem logo style, purple gradients |
+| [zed.dev](https://zed.dev/) | Hairline-bordered cells, clear hierarchy, technical presentation, careful spacing | Column rails with crosshairs, serif display, monospace body |
+| [fmhy.net](https://fmhy.net/) | Approachable open-source tone, visible appearance setting, practical organization | Emoji, gradients, pill buttons |
+| [antislop.ai.id](https://antislop.ai.id/) | Interaction that demonstrates something real, concise copy | Black-and-white hero treatment |
+| [starlight.astro.build](https://starlight.astro.build/) | Docs layout: sidebar, "On this page", readable article width | Illustrated hero |
+| [opencode.ai](https://opencode.ai/), [bun.sh](https://bun.sh/), [ui.shadcn.com](https://ui.shadcn.com/) | Component states, code blocks, buttons with real actions | Monospace as decoration |
+
+## 3. Logo
 
 ### Canonical SVG
 
-The Noetic Spiral is final. This is its exact source:
+The Noetic Spiral is final. Its exact source:
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <path
     d="M87 30 C37 3 6 72 50 95 C73 108 101 88 96 66 C92 42 58 34 45 53 C33 72 61 90 73 69"
-    stroke="#65508B"
+    stroke="currentColor"
     stroke-width="3.5"
     fill="none"
     stroke-linecap="round"
   />
-  <circle cx="61" cy="62" r="3" fill="#D9AE55"/>
+  <circle cx="61" cy="62" r="3" fill="currentColor"/>
 </svg>
 ```
 
-In code, the geometry exists in one place: `src/brand/mark.ts`. The navigation, favicons, app icons,
-social preview, the downloadable `brand/ennoia-mark.svg` and the hero artwork all read it from there.
-Never copy the path into another file.
+The geometry exists in one file: `src/brand/mark.ts`. The navigation, footer, favicons, app icons,
+social preview and downloadable SVGs all read it from there. Never copy the path elsewhere.
 
 Measured path bounds (without stroke): x 28.93 to 96.59, y 23.83 to 99.12, center (62.76, 61.47).
-Use these to center the mark optically in tiles (`MARK_BOUNDS`).
+`MARK_BOUNDS` uses these to center the mark optically in square tiles.
 
 ### Rules
 
-- Preserve the path, proportions, stroke width (3.5 in a 120 box) and focal point exactly.
-- Never regenerate, redraw, simplify, smooth or reinterpret the spiral.
-- Never add curves, outlines, shadows, glows or other elements to it.
-- Never rotate, skew, mirror, distort or animate the mark. It is asymmetric on purpose; do not "fix" it.
-- Never use calligraphic or tapered strokes.
-- Colors are fixed: violet line `#65508B`, gold point `#D9AE55`. No monochrome or reversed versions.
-- Use the mark on warm white, white or soft violet. On charcoal or violet, place it on a warm white plate
-  with rounded corners (as in the app icon). Violet on charcoal is too low in contrast.
+- Preserve the path, stroke width (3.5 in a 120 box), round caps and focal point exactly.
+- Never regenerate, redraw, simplify, rotate, mirror, skew, distort or animate the mark.
+- Never add curves, outlines, glows, gradients, shadows or calligraphic strokes.
+- The whole symbol is one color. There is no accent color in the mark.
+- Deep violet `#65508B` on light surfaces; light violet `#A994CC` on dark surfaces. In the site the mark
+  uses `currentColor` and takes `--brand`, so it switches with the appearance.
 - Clear space: at least a quarter of the mark's width on every side.
-- The symbolism (the spiral as thought, the gold point as discovery) is internal guidance. Do not explain
-  it on the site.
+- Do not explain the symbol on the site.
 
 ### Wordmark and lockup
 
-- The wordmark is lowercase `ennoia`, set in IBM Plex Sans at weight 560, letter-spacing -0.03em.
-- Lockup (`src/components/Logo.astro`): mark at 2.6rem, gap 0.3rem, wordmark at 1.5rem. The wordmark is
-  raised 0.12em so its x-height centers on the mark.
-- In running text the project name is capitalized: "Ennoia", "Ennoia Doxa". Lowercase is reserved for
-  the wordmark.
+- Lowercase `ennoia`, Schibsted Grotesk weight 600, letter-spacing -0.035em, in `--text`. The mark
+  carries the color; the wordmark stays neutral.
+- Lockup (`src/components/Logo.astro`): mark at 1.75em of the wordmark size, gap 0.2em.
+- In running text the name is capitalized: "Ennoia", "Ennoia Doxa".
 
 ### Small sizes
 
-At 32 px and below the canonical 3.5 stroke renders under one device pixel. For `favicon.svg` and
-`favicon-32.png` only, the stroke is raised to 7 and the focal point radius to 5.5 (box units). The path
-itself is unchanged, so the silhouette is the same. Every icon of 180 px and above uses the canonical
-stroke.
+At 32 px and below the canonical stroke falls under one device pixel. For `favicon.svg` and
+`favicon-32.png` only, the stroke is drawn at 7 and the focal point at radius 5.5 (box units). The path
+is unchanged. Every asset of 180 px and above uses the canonical stroke and focal point.
 
 ### Brand assets
 
+All generated from `src/brand/mark.ts`. Download links live in the "Brand assets" section of the About
+page (`/about/#brand`). There is no separate brand page.
+
 | File | Source | Notes |
 | --- | --- | --- |
-| `favicon.svg` | `src/pages/favicon.svg.ts` | 64 box, warm white rounded tile, small-size stroke |
-| `favicon-32.png` | `scripts/icons.mjs` | Small-size stroke |
-| `apple-touch-icon.png` (180) | `scripts/icons.mjs` | Canonical stroke, full-bleed warm white |
-| `icon-192.png`, `icon-512.png` | `scripts/icons.mjs` | Canonical stroke, mark at 60% height, maskable-safe |
-| `og.png` (1200 x 630) | `src/pages/og/index.astro` | Rendered by `scripts/icons.mjs` |
-| `brand/ennoia-mark.svg` | `src/pages/brand/ennoia-mark.svg.ts` | The canonical SVG, byte for byte |
-| `site.webmanifest` | `public/` | Warm white theme |
+| `brand/ennoia-mark.svg` | `src/pages/brand/ennoia-mark.svg.ts` | Canonical SVG, `currentColor` |
+| `brand/ennoia-mark-violet.svg` | `src/pages/brand/ennoia-mark-violet.svg.ts` | `#65508B`, for light surfaces |
+| `brand/ennoia-mark-light.svg` | `src/pages/brand/ennoia-mark-light.svg.ts` | `#A994CC`, for dark surfaces |
+| `favicon.svg` | `src/pages/favicon.svg.ts` | Transparent, small-size stroke, switches violet with `prefers-color-scheme` |
+| `favicon-32.png` | `scripts/icons.mjs` | `#FAFAFA` rounded tile, small-size stroke |
+| `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | `scripts/icons.mjs` | `#FAFAFA` full bleed, canonical stroke, mark at 60% height (maskable safe zone) |
+| `og.png` (1200 x 630) | `src/pages/og/index.astro` | Dark appearance, rendered by `scripts/icons.mjs` |
 
 Regenerate the PNGs after any brand change:
 
 ```sh
-npm run build && npx astro preview        # serves http://localhost:4321/Ennoia/
+npm run build && npx astro preview        # http://localhost:4321/Ennoia/
 npm run icons -- http://localhost:4321/Ennoia/
-npm run build                              # copy the new PNGs into dist/
+npm run build
 ```
 
-## 3. Color
+## 4. Color
 
-### Tokens
+Neutral foundations with deep violet as the only brand color. Violet is recognizable because it is
+rare: the mark, primary buttons, links, the current navigation item, focus rings and the selected data
+in the demonstration. Backgrounds are neutral, never violet-tinted. There is no gold and no other
+decorative accent.
 
-Defined in `src/styles/global.css`. Use the tokens, never raw hex values, in components.
+Tokens live in `src/styles/global.css` as one list of semantic tokens. Each token holds both appearances
+with `light-dark()`, so light and dark can never drift apart. Components use tokens only, never hex.
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| `--violet` | `#65508B` | Primary brand color: primary buttons, links, active navigation, hero panel |
-| `--violet-dark` | `#493664` | Hover and pressed states, emphasized lead text |
-| `--gold` | `#D9AE55` | Accent (see restrictions) |
-| `--canvas` | `#FAF9F7` | Default page background |
-| `--charcoal` | `#19171D` | Dark sections |
-| `--ink` | `#242228` | Primary text |
-| `--violet-soft` | `#EAE5F0` | Light surfaces, notices, hover fills |
-| `--on-dark` | `#F5F3F7` | Text on charcoal and violet |
-| `--violet-light` | `#B19BCF` | Violet on dark backgrounds |
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--bg` | `#FAFAFA` | `#101010` | Page background |
+| `--surface` | `#F0F0F2` | `#1B1B1D` | Raised surfaces: panels, code, hover fills |
+| `--surface-2` | `#E6E6EA` | `#252528` | Pressed fills, tracks, selected segments |
+| `--text` | `#202020` | `#EEEEEE` | Primary text |
+| `--text-2` | `#626268` | `#A0A0A0` | Secondary text |
+| `--brand` | `#65508B` | `#A994CC` | Mark, links, current item, focus, selected data |
+| `--brand-hover` | `#493664` | `#C2B3DD` | Link hover |
+| `--brand-fill` | `#65508B` | `#65508B` | Primary button background |
+| `--brand-fill-hover` | `#493664` | `#7560A0` | Primary button hover |
+| `--on-brand` | `#FFFFFF` | `#FFFFFF` | Text on brand fill |
+| `--brand-soft` | `#EAE6F1` | `#231F2C` | Current item in the docs sidebar |
+| `--brand-muted` | `#8A78AD` | `#7F6AA6` | Secondary data in diagrams (3:1 against surfaces) |
+| `--border` | `#DEDEE2` | `#303034` | Hairlines, cell dividers, panel edges |
+| `--border-strong` | `#C9C9CF` | `#45454B` | Secondary button and input edges |
+| `--control` | `#8C8C94` | `#6A6A72` | Edges that must meet 3:1 (slider track, radio) |
 
-Supporting neutrals, added for hierarchy and accessibility:
+Measured contrast (WCAG 2.x): text 15.6:1 light, 16.4:1 dark; secondary text 5.8:1 and 7.3:1;
+brand on background 6.6:1 and 7.1:1; white on `--brand-fill` 6.8:1; `--control` 3.2:1 and 3.6:1.
+Semantic colors for errors or warnings may be added when a real state needs one. They are not part of
+the brand palette.
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| `--ink-muted` | `#5C5763` | Secondary text on light surfaces |
-| `--line` | `#DDD8E3` | Rules and card borders |
-| `--line-strong` | `#C9C2D3` | Secondary button borders, list rules on soft violet |
-| `--on-dark-muted` | `#BDB6C6` | Secondary text on charcoal |
-| `--charcoal-raised` | `#231F29` | Cards on charcoal |
-| `--line-dark` | `#3A3443` | Borders on charcoal |
+## 5. Appearance
 
-### Usage
+Three options: System (default), Light, Dark.
 
-- Deep violet dominates the identity. Pages are light (warm white). Charcoal and violet blocks are used
-  selectively, at most one of each per page, where they improve contrast and pacing.
-- Gold is selective. Allowed: the logo's focal point, the focal point of the hero artwork, focus rings on
-  dark and violet surfaces, and link underline hover on dark surfaces. Not allowed: body text, small text
-  on light backgrounds (1.97:1 on warm white), buttons, icons, borders, backgrounds or section labels.
-- Prefer solid colors. No gradients, glows, neon violet, glassmorphism, or purple-blue "AI" washes.
-- No dark mode. The light theme is part of the identity; dark sections are compositional, not a theme.
+- An inline script in `<head>` (`src/components/ThemeScript.astro`) runs before first paint. It reads
+  the stored preference, resolves System with `prefers-color-scheme`, and sets `data-theme="light|dark"`
+  and `data-theme-pref` on `<html>`. No flash of the wrong appearance.
+- `color-scheme` follows `data-theme`, so form controls and scrollbars match. Without JavaScript the page
+  follows the operating system through `color-scheme: light dark`.
+- The preference is stored in `localStorage` under `ennoia-appearance`. If storage is unavailable, the
+  choice applies to the current page and the site falls back to System on the next load. No errors.
+- With System selected, the site follows operating system changes immediately.
+- The selector (`src/components/ThemeMenu.astro`) is a menu button in the navigation, on every page and
+  every width. Its icon shows the current choice; the menu marks it with a check and `aria-checked`.
+- Everything themes through tokens: illustrations and the mark use `currentColor`, code highlighting
+  uses two token themes, and the browser `theme-color` updates with the appearance.
+- One layout for both appearances. Light is not inverted dark: shadows are used only in light (menus),
+  and dark separates surfaces with borders and lighter fills instead.
 
-### Contrast (WCAG 2.x, measured)
+## 6. Typography
 
-All text must meet AA: 4.5:1 for normal text, 3:1 for large text (24 px, or 18.5 px bold).
+- Primary: **Schibsted Grotesk** (variable, 400 to 900, SIL OFL 1.1), self-hosted through
+  `@fontsource-variable/schibsted-grotesk`. Chosen after comparing Instrument Sans, Mona Sans, Hanken
+  Grotesk, Onest and IBM Plex Sans in both appearances: it holds confident display weights without
+  looking generic and stays open at text sizes.
+- Code: the platform monospace stack (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`). Only
+  for code and code-like values, never as decoration.
+- No serif. It did not improve the composition.
 
-| Pair | Ratio | Use |
-| --- | --- | --- |
-| ink on canvas | 14.96 | Body text |
-| ink-muted on canvas | 6.66 | Secondary text |
-| ink-muted on violet-soft | 5.66 | Secondary text on soft surfaces |
-| violet on canvas | 6.49 | Links, active nav |
-| violet on violet-soft | 5.52 | Links on soft surfaces |
-| on-dark on violet | 6.20 | Primary button, violet band |
-| on-dark on violet-dark | 9.55 | Primary button hover |
-| violet-soft on violet | 5.52 | Paragraphs in the violet band |
-| on-dark on charcoal | 16.12 | Dark section text |
-| on-dark-muted on charcoal | 9.03 | Secondary text on dark |
-| violet-light on charcoal | 7.16 | Tier labels on dark |
-| gold on charcoal | 8.58 | Focus ring on dark |
-| gold on violet | 3.30 | Focus ring on violet (non-text, 3:1) |
-| gold on canvas | 1.97 | Never for text or essential UI |
-
-Check every new pairing with a contrast tool before using it. Do not estimate.
-
-## 4. Typography
-
-One family: **IBM Plex Sans** (variable, self-hosted through `@fontsource-variable/ibm-plex-sans`,
-SIL Open Font License). Chosen over Inter and Geist for its engineered, slightly humanist character,
-which reads as technical and established, and for its strong semibold weights at display sizes.
-
-| Role | Size | Weight | Line height | Tracking |
+| Role | Size | Weight | Tracking | Leading |
 | --- | --- | --- | --- | --- |
-| Hero headline | `clamp(2.5rem, 1.45rem + 3.3vw, 4.25rem)` | 650 | 1.03 | -0.032em |
-| Page title (h1) | `clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem)` | 600 | 1.08 | -0.025em |
-| Section heading (h2) | `clamp(1.875rem, 1.45rem + 1.5vw, 2.75rem)` | 600 | 1.15 | -0.02em |
-| Subheading (h3) | `clamp(1.1875rem, 1.1rem + 0.3vw, 1.375rem)` | 600 | 1.3 | -0.01em |
-| Lead | `clamp(1.125rem, 1.02rem + 0.4vw, 1.3125rem)` | 400 to 500 | 1.55 | 0 |
-| Body | 1.0625rem (1rem below 48rem) | 400 | 1.6 | 0 |
-| Navigation, buttons | 0.975rem to 1rem | 500 (nav), 600 (buttons) | 1.2 | 0 |
-| Small, metadata | 0.9375rem | 400 to 600 | 1.5 | 0 |
+| Display (`h1` hero) | `clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem)` | 650 | -0.04em | 1.0 |
+| Page title (`h1`) | `clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem)` | 650 | -0.035em | 1.05 |
+| Section (`h2`) | `clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem)` | 620 | -0.03em | 1.1 |
+| Subsection (`h3`) | 1.125rem to 1.25rem | 600 | -0.01em | 1.3 |
+| Lead | `clamp(1.125rem, 1rem + 0.5vw, 1.375rem)` | 400 | -0.01em | 1.45 |
+| Body | 1.0625rem | 400 | 0 | 1.65 |
+| Small, labels | 0.875rem | 450 to 550 | 0 | 1.5 |
 
-Rules:
+- Measure: 34 to 40em for prose, 28em for leads.
+- Numbers in tables and the demonstration are right-aligned with lining figures (Schibsted's tabular figures space the decimal point too widely).
+- Sentence case everywhere. No uppercase labels, no eyebrows above headings, no thin weights.
 
-- Keep paragraphs to 40 rem or less (about 70 characters).
-- Headings use `text-wrap: balance`; paragraphs use `text-wrap: pretty`.
-- Size differences carry hierarchy. Do not use all-caps labels, letter-spaced eyebrows, italics for
-  emphasis inside headlines, or a colored word inside a headline.
-- No serif, Didone, monospace-as-decoration or Greek display type.
-- Do not enlarge text to fill space.
+## 7. Layout and spacing
 
-## 5. Layout and spacing
+- Container: max 75rem (1200 px), gutter `clamp(1.25rem, 4vw, 2.5rem)`.
+- Spacing scale (rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8. Section padding is `clamp(4rem, 8vw, 7.5rem)`.
+  Sections are as tall as their content, never forced to the viewport height.
+- Structure comes from hairline borders (`--border`), not from shadows or rounded containers. Grids of
+  related items are cells that share 1 px dividers.
+- Radii: 6 px for buttons, inputs and menu items; 10 px for panels, menus and code blocks; 0 for cells and
+  tables. Nothing is pill-shaped except the slider thumb.
+- Elevation: only menus are raised (border plus a shadow in light, border plus `--surface` in dark).
 
-- Container: 75 rem content width, gutter `clamp(1.25rem, 0.6rem + 2.6vw, 2.5rem)` (`.container`).
-- Content is left-aligned. Centre-aligned text is not used.
-- Spacing scale (`--s-1` to `--s-9`): 4, 8, 12, 16, 24, 32, 48, 64, 96 px.
-- Section padding: `--section` = `clamp(4rem, 2.5rem + 5.5vw, 7.5rem)`. Bands (violet CTA, page footers
-  of content) use less.
-- Grids are 12-column in spirit but written as named fractions, for example `5fr 7fr` for an intro
-  column beside a list. Every grid collapses to one column on small screens.
-- Corner radii: 6 px for buttons and inputs, 12 px for cards and panels, 20 px for the hero artwork panel.
-  Nothing is pill-shaped.
-- Shadows: none, except the open mobile menu, which sits above the page.
+## 8. Components
 
-### Homepage structure
+All in `src/components/` or `src/styles/global.css`.
 
-| Section | Surface | Composition |
-| --- | --- | --- |
-| Navigation | canvas, sticky | Logo left, links right |
-| Hero | canvas | Two columns: copy and CTA left, activation field right |
-| Research directions | violet-soft | Intro column left, ruled list of five directions right |
-| Model family | charcoal | Heading and summary, then four tier cards |
-| About | canvas | Text left, facts panel right |
-| Closing | violet | Heading and sentence left, two buttons right |
-| Footer | canvas | Logo and one-line description, links, license line |
+- **Buttons** (`.btn`): 2.75rem high, 0 1.125rem padding, weight 550, radius 6 px.
+  Primary: `--brand-fill`. Secondary: transparent with `--border-strong`, hover `--surface`. A button
+  names its action ("Read the research", "View on GitHub"). Icons only where they identify a destination
+  (GitHub). No decorative arrows.
+- **Links**: `--brand`, underline offset 0.2em with a 1 px underline in running text; hover
+  `--brand-hover`. Navigation and cell links have no underline.
+- **Cells** (`.cells`): hairline grid of linked items. Hover fills `--surface`. Used for research
+  directions and the model family.
+- **Panels** (`.panel`): `--bg` with a `--border` edge and 10 px radius. Used for the demonstration.
+- **Menus and dropdowns**: button with `aria-haspopup="menu"` and `aria-expanded`; items are
+  `menuitemradio` with `aria-checked`. Arrow keys, Home, End, Escape and Tab work. Focus returns to the button.
+- **Tabs**: `role="tablist"` with roving `tabindex`, arrow keys move and select. The selected tab has a
+  2 px `--brand` underline and `--text` color.
+- **Tables**: full width, `--border` row dividers, header in `--text-2` weight 550, numbers right-aligned
+  and tabular. Wide tables scroll inside their own container.
+- **Code blocks**: Shiki with the two token themes in `src/lib/code-themes.ts`; `--surface` background,
+  10 px radius, a file name row when the content is a file. Keywords and numbers in `--brand`, comments
+  in `--text-2`, everything else `--text`.
+- **Demonstration** (`MemoryDemo.astro`): see section 9.
+- **Research entries**: `h2` title, paragraph, "Open questions" list, "What results will include".
+- **Model information**: one table for the family; each future release gets the same fields
+  (`releaseFields` in `src/lib/content.ts`).
+- **Appearance control**: see section 5.
 
-Supporting pages (Research, Models, About, Brand, 404) start with `PageHeader` (h1 and lead, bottom rule)
-and use documentation layouts: a sticky "On this page" list on Research, a facts panel on About.
+States for every control: hover, active (pressed), `:focus-visible` (2 px `--brand` outline, 2 px
+offset), disabled (`cursor: not-allowed`, 50% opacity). `cursor: pointer` on every enabled control,
+set once in the base layer.
 
-## 6. Components
+## 9. Pages
 
-All components live in `src/components/`.
+- **Home**: hero (headline, two sentences, research and GitHub actions, the memory demonstration),
+  research directions as cells, the experiment record beside its description, the model family, a closing
+  GitHub action.
+- **Research** (`/research/`): docs layout with a sidebar. Directions, then notes. Article pages
+  (`/research/<slug>/`) use `src/layouts/Article.astro`: sidebar, readable column, "On this page".
+  Add search once there are enough notes to need it.
+- **Models**: family table, then what each release will include. Do not show model cards, weights,
+  benchmarks or specifications until they exist.
+- **About**: article layout with "On this page"; includes licensing and brand assets.
 
-- **Buttons** (`.button`): min height 48 px, radius 6 px, weight 600.
-  - Primary: violet fill, off-white text; hover dark violet. One primary button per view.
-  - Secondary: transparent, `--line-strong` border, ink text; hover soft violet fill and violet border.
-  - On violet: `button-light` (off-white fill) and `button-outline-light`.
-  - Pressed state moves 1 px down. No arrows or icons, except the GitHub mark on GitHub links.
-- **Links**: violet, underlined at 1 px with 0.2em offset; hover dark violet. Standalone "more" links are
-  weight 600 and at least 44 px tall.
-- **Cards**: only for parallel items with real content (model tiers, facts). White on canvas or
-  `--charcoal-raised` on charcoal, 1 px border, 12 px radius, no shadow.
-- **Tier meter** (`TierMeter.astro`): four short bars showing a tier's position from lightest to flagship.
-  It is an ordering from the README, not a measurement, and its label says "Tier n of 4".
-- **Status line** (`.status`): a small hollow circle plus text, used only to state that something is not
-  released or not published.
-- **Facts panel**: a `dl` in a bordered white panel, for project status, license and source.
-- **Activation field** (`ActivationField.astro`): the hero artwork. A square violet panel holding a field
-  of small units. Units lying on the canonical spiral are lit off-white, units near it are lit light
-  violet, the rest stay idle; the gold focal point and a thin gold ring sit at the mark's focal point.
-  Geometry is computed at build time in `src/brand/field.ts` from the canonical path. It is the brand's
-  illustration motif: reuse it (hero, social preview) rather than inventing new artwork. Do not place
-  text over it.
+### The memory demonstration
 
-## 7. Navigation
+A real calculation, not a measured result. Weights take parameters x bytes per parameter
+(FP32 4, BF16 2, FP8 1, INT4 4.125 bits including one 16-bit scale per group of 128). Training state
+with Adam in mixed precision takes 16 bytes per parameter (Rajbhandari et al., 2020). Activations, the
+KV cache and runtime overhead are excluded and the panel says so. The note at
+`/research/memory-estimates/` documents every assumption. Never present these numbers as Ennoia's.
 
-- Conventional horizontal bar, sticky, warm white, with a hairline border once the page scrolls.
-- Left: logo lockup linking home. Right: Research, Models, About, then GitHub (outlined, with the GitHub
-  mark). GitHub links only to the public repository `Aslkois/Ennoia`. The research repository is private
-  and must not be linked.
-- The current page is shown with violet text, weight 600, a 2 px underline and `aria-current="page"`.
-- Below 48 rem: a labelled "Menu" button (hamburger icon plus text, changes to "Close") opens a panel below
-  the bar. It uses `aria-expanded` and `aria-controls`, closes on Escape (returning focus to the button),
-  on link click and when the viewport widens.
-- The footer repeats the main links and adds Brand.
-- No mega menus, overlays, side drawers or experimental navigation.
+## 10. Navigation and responsive behavior
 
-## 8. Responsive behaviour
+- Desktop navigation: logo, Research, Models, About; on the right GitHub and the appearance menu.
+  Current page: `--text` weight 550 with a 2 px `--brand` underline.
+- Below 48rem: logo, appearance menu and a labeled "Menu" button. The menu is a full-width panel with
+  44 px rows; Escape closes it and returns focus.
+- Hero: two columns from 64rem, stacked below. Cells: 3 columns from 64rem, 2 from 40rem, 1 below.
+  Docs sidebar from 64rem; below that it becomes a compact "Research pages" disclosure.
+- Verify at 320, 390, 768, 1440 and 1920 px wide with no horizontal scrolling.
 
-Breakpoints are where the content breaks, not device widths:
+## 11. Motion
 
-| Width | Change |
-| --- | --- |
-| below 30 rem | Model tier cards in one column |
-| below 40 rem | Research list items stack title above description; research detail columns stack |
-| below 48 rem | Mobile menu, body 1rem, nav height 3.75rem |
-| 48 to 60 rem | Hero stays two columns with a narrower artwork |
-| below 60 rem | Hero, research and about grids become one column; hero artwork moves below the CTA |
-| below 64 rem | Model tier cards in two columns (home) |
-| below 70 rem | Model tier cards in two columns (Models page) |
+- Durations: 120 ms (hover, press), 180 ms (menus), 320 ms (demonstration bars). Easing
+  `cubic-bezier(0.2, 0, 0, 1)`.
+- The demonstration bars animate between values because the change is the information.
+- No scroll-triggered reveals, parallax, looping animation, cursor effects or loading screens. Text is
+  visible on first paint.
+- Under `prefers-reduced-motion: reduce` every transition is removed. The site is complete without motion.
 
-Requirements: no horizontal scrolling at any width from 320 px, tap targets at least 44 x 44 px, text
-resizable to 200% without clipping.
+## 12. Accessibility
 
-## 9. Copywriting
+WCAG 2.2 AA. Landmarks (`header`, `nav`, `main`, `footer`), one `h1` per page, no skipped heading levels,
+a skip link, visible focus on every control, 44 px touch targets, labels on every input, accessible
+names on icon buttons, `aria-current="page"` in navigation, no information carried by color alone,
+text resizable to 200% without loss.
 
-- Direct, factual and plain. Every paragraph must carry information.
-- Headlines stand on their own. Add a paragraph under a heading only when it adds facts.
-- Never introduce sections with eyebrow labels, small uppercase captions or a sentence restating the
-  headline.
-- Use American spelling (optimization, organized).
-- Be honest about status. Ennoia has released no models, weights, benchmarks or results. "Intelligence
-  with less computation" is a research ambition; copy near it must say that the project is early and
-  nothing has been released.
-- Never invent parameter counts, capabilities, benchmarks, release dates, users, partners or
-  testimonials. Model information comes only from the README: names, tiers, meanings.
-- Never disclose private experiments, unpublished results or architectural findings.
-- Prohibited: forced poetic language, pseudo-intellectual statements, explanations of the logo's
-  symbolism, rhetorical questions, repeated mission statements, generic AI marketing words (revolutionary,
-  seamless, cutting-edge, unlock, empower), claims of superiority, and em dashes.
-- CTAs say what happens: "View research", "Open the repository", "Follow progress on GitHub". Not "Get
-  started", "Learn more" or "Explore".
-- No sign-up forms, waitlists, newsletters or fake product experiences.
+## 13. Copywriting
 
-## 10. Motion
+- Write less. A heading does not need a subtitle, a visual does not need a caption, a section does not
+  need an introduction.
+- Plain, specific sentences for researchers and developers. State what exists; do not apologize for
+  what does not. Say once, where it matters, that no models or results have been released.
+- No eyebrows, taglines, rhetorical questions, mission statements, em dashes, buzzwords
+  ("revolutionary", "seamless", "powerful"), or explanations of the name or the mark.
+- "Intelligence with less computation" is a research aim, never a performance claim.
+- No invented numbers, testimonials, partners, newsletters, waitlists or model experiences.
 
-| Motion | Duration | Purpose |
-| --- | --- | --- |
-| Hero activation sequence | about 2.4 s, once | Units light in order along the spiral, then the gold point arrives |
-| Link and button hover | 140 ms | Interaction feedback |
-| Button press | 140 ms, 1 px | Confirms the press |
-| Header border on scroll | 240 ms | Separates the bar from content |
-| Mobile menu open and close | 240 ms fade and 8 px slide | Shows what changed |
+## 14. Visual verification
 
-Rules:
+A passing build is not evidence of good design. Before merging any visual change:
 
-- Content is readable immediately. Headlines and text never animate in.
-- The canonical mark never animates. The hero sequence lights the field's units, not the logo.
-- Nothing loops. No scroll-triggered reveals, parallax, scroll hijacking, pinned sequences, cursor
-  effects or loading screens.
-- Under `prefers-reduced-motion: reduce` the hero shows its final state with no animation, smooth scrolling
-  is off, and transitions are effectively instant.
+1. Build, run `npx astro preview`, and capture every changed page at 1920 x 1080, 1440 x 900,
+   768 x 1024, 390 x 844 and 320 px wide, in light and dark, viewport and full page.
+2. Check the logo geometry against the canonical SVG, text contrast, hero composition, spacing,
+   component states, the mobile menu and the appearance menu.
+3. Check appearance behavior: System follows an operating system change, explicit choices persist across
+   pages and reloads, no flash on load, storage blocked does not break the page.
+4. Keyboard-only pass: skip link, navigation, menus, tabs, slider.
+5. Check for horizontal overflow and console errors.
+6. Compare against Obsidian and Zed for craftsmanship, then fix what falls short.
 
-## 11. Accessibility
-
-- WCAG 2.1 AA contrast for all text (section 3).
-- Semantic HTML: one `h1` per page, no skipped heading levels, `header`, `nav`, `main` and `footer`
-  landmarks, `lang="en"`, unique titles.
-- Skip link to `#main` as the first focusable element.
-- Visible focus on every interactive element: 2 px violet outline offset 3 px on light surfaces, gold on
-  charcoal and violet.
-- All controls are native `a` or `button` elements, have accessible names and show `cursor: pointer`.
-- Decorative SVGs are `aria-hidden`; the hero artwork has a text description.
-- Minimal JavaScript: only the mobile menu and the header border.
-
-## 12. Prohibited patterns
-
-- The previous identity: the generated curvature-law spiral, calligraphic or brush marks, Didone type,
-  Greek display lettering, parchment and olive palettes, Roman-numeral sections, exhibition "rooms",
-  wall labels, plates and book indexes.
-- Generic AI styling: purple-blue gradients, glows, neon, glassmorphism, sparkles, robot or orb icons,
-  fake terminal windows, background grids used as texture, bento grids, decorative badges and pills,
-  arrows on every button, colored left stripes used as decoration.
-- Template sections without content: logo walls, testimonials, statistics, pricing, FAQ, "how it works".
-- Manufactured charts, benchmark comparisons or conceptual diagrams presented as results.
-- Oversized empty sections, oversized text used as filler, excessive minimalism.
-- Animated, rotated or redrawn logos.
-
-## 13. Visual verification
-
-A successful build is not evidence of a successful design change. Before merging any visual change:
-
-1. Build: `npm run build` (runs `astro check` then `astro build`). Zero errors.
-2. Serve the build (`npx astro preview`) and capture each changed page at **1920 x 1080, 1440 x 900,
-   768 x 1024 and 390 x 844**, both the first viewport and the full page.
-3. Inspect: logo geometry and colors, hero composition and CTA visibility, text contrast, hierarchy,
-   spacing and section rhythm, responsive layout, no horizontal overflow, and animation (capture
-   frames of the hero sequence; confirm the final state under reduced motion).
-4. Check interaction: every navigation item, CTA and footer link reaches a real destination; the mobile
-   menu opens, closes on Escape and returns focus; keyboard order follows the visual order.
-5. Run an automated accessibility check (for example axe-core) on every page. No violations.
-6. Attach before and after screenshots to the pull request.
-
-## 14. Build and deployment
-
-- Astro 7 with TypeScript (strict). Static output in `dist/`.
-- `astro.config.mjs` reads `SITE` and `BASE_PATH`; the defaults deploy to
-  `https://aslkois.github.io/Ennoia/`. Always build internal URLs with `url()` from `src/lib/url.ts`.
-- `.github/workflows/pages.yml` builds on pull requests and deploys to GitHub Pages on pushes to `main`.
+## 15. Build and deploy
 
 ```sh
 cd website
 npm ci
-npm run dev          # http://localhost:4321/Ennoia/
-npm run build        # type-check and build to dist/
+npm run dev       # http://localhost:4321/Ennoia/
+npm run build     # astro check, then static output in dist/
 ```
 
-### Source map
-
-| Path | Contents |
-| --- | --- |
-| `src/brand/mark.ts` | Canonical mark geometry, colors, tile generator |
-| `src/brand/field.ts` | Hero artwork geometry |
-| `src/styles/global.css` | Tokens, base styles, buttons, surfaces |
-| `src/lib/content.ts` | Research directions, model family, record fields (public information only) |
-| `src/lib/url.ts` | Base-path helper, repository URLs |
-| `src/components/` | Mark, Logo, Nav, Footer, PageHeader, ActivationField, TierMeter, GitHubIcon |
-| `src/components/home/` | Homepage sections |
-| `src/pages/` | Pages, favicon and SVG endpoints, social preview template |
-| `scripts/icons.mjs` | PNG icon and social preview generator |
+`.github/workflows/pages.yml` builds every pull request that touches `website/` and deploys `main` to GitHub
+Pages. The base path comes from the Pages configuration (`BASE_PATH`, default `/Ennoia`); build internal links
+with `url()` from `src/lib/url.ts`, never a hard-coded `/`.

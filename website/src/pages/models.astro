@@ -1,206 +1,146 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
-import TierMeter from '../components/TierMeter.astro';
-import GitHubIcon from '../components/GitHubIcon.astro';
-import { family, unsetFields } from '../lib/content';
+import Article from '../layouts/Article.astro';
+import TierScale from '../components/TierScale.astro';
+import Icon from '../components/Icon.astro';
+import { family, releaseFields } from '../lib/content';
 import { REPO } from '../lib/url';
+
+const toc = [
+  { id: 'family', text: 'The family' },
+  { id: 'releases', text: 'What each release includes' },
+  { id: 'names', text: 'Names' },
+];
 ---
-<Base
+<Article
   title="Models"
-  description="The planned Ennoia model family: Doxa, Logos, Gnosis and Sophia. No model is publicly available, and no specifications or release dates have been set."
+  description="The planned Ennoia model family: Doxa, Logos, Gnosis and Sophia. No model has been released, and no specifications or release dates have been set."
+  lead="Four planned language models, each aimed at a different balance of capability and computational cost."
+  {toc}
 >
-  <PageHeader
-    title="Models"
-    lead="Ennoia is planned as a family of four language models, each aimed at a different balance of capability and computational cost."
-  />
-
-  <div class="container body">
-    <div class="notice" role="note">
-      <h2>Not publicly available</h2>
-      <p>
-        No Ennoia model has been trained for release, and there are no weights to download. The names and tiers
-        below are plans published in the project's README.
-      </p>
-    </div>
-
-    <ul class="tiers">
+  <section aria-labelledby="family">
+    <h2 id="family" class="sr-only">The family</h2>
+    <ul class="models">
       {family.map((m) => (
-        <li class="tier">
-          <div class="tier-head">
-            <div>
-              <h2>Ennoia {m.name}</h2>
-              <p class="tier-name">{m.tier} tier</p>
-            </div>
-            <TierMeter level={m.level} />
+        <li id={m.name.toLowerCase()}>
+          <TierScale level={m.level} />
+          <div class="model-name">
+            <h3>Ennoia {m.name}</h3>
+            <p class="muted">{m.tier}</p>
           </div>
-          <p class="meaning">
-            <span lang="grc-Latn">{m.name.toLowerCase()}</span>: Greek for {m.meaning}
-          </p>
-          <p class="status">Not released</p>
+          <p class="status">In research</p>
         </li>
       ))}
     </ul>
+    <p class="hint muted">
+      Ordered from the lightest model to the flagship. The order describes intended scale, not measured capability.
+      Parameter counts, architectures, hardware requirements and release dates have not been set.
+    </p>
+  </section>
 
-    <section class="specs" aria-labelledby="specs-title">
-      <h2 id="specs-title">Specifications</h2>
-      <p>None of these have been established for any of the four models. They will be published with each model.</p>
+  <section class="block" aria-labelledby="releases">
+    <h2 id="releases">What each release includes</h2>
+    <p class="muted intro">Each model gets its own page here when it is released, with the same sections.</p>
+    <dl class="fields">
+      {releaseFields.map((f) => (
+        <div>
+          <dt>{f.name}</dt>
+          <dd>{f.detail}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="actions">
+      <a class="btn btn-secondary" href={REPO}><Icon name="github" />Watch the repository</a>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="names">
+    <h2 id="names">Names</h2>
+    <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th scope="col">Specification</th>
-            <th scope="col">Status</th>
-          </tr>
+          <tr><th scope="col">Model</th><th scope="col">Tier</th><th scope="col">Greek term</th></tr>
         </thead>
         <tbody>
-          {unsetFields.map((f) => (
+          {family.map((m) => (
             <tr>
-              <th scope="row">{f}</th>
-              <td>Not established</td>
+              <th scope="row">Ennoia {m.name}</th>
+              <td>{m.tier}</td>
+              <td><span lang="grc-Latn">{m.name.toLowerCase()}</span>, {m.meaning}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </section>
-
-    <div class="names">
-      <h2>About the names</h2>
-      <p>
-        The names are terms from Greek philosophy, ordered from the lightest model to the flagship: belief,
-        reason, knowledge and wisdom. The ordering describes intended scale, not measured capability.
-      </p>
-      <a class="button button-secondary" href={REPO}>
-        <GitHubIcon />
-        Follow progress on GitHub
-      </a>
     </div>
-  </div>
-</Base>
+  </section>
+</Article>
 
 <style>
-  .body {
-    padding-block: var(--s-7) var(--section);
-  }
-  .notice {
-    max-width: 48rem;
-    padding: var(--s-5) var(--s-6);
-    border-radius: var(--r-md);
-    background: var(--violet-soft);
-    margin-bottom: var(--s-7);
-  }
-  .notice h2 {
-    font-size: var(--fs-h3);
-    margin-bottom: var(--s-2);
-    color: var(--violet-dark);
-  }
-  .tiers {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .models {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: calc(-1 * var(--s-4));
+    padding: 0;
+    list-style: none;
+  }
+  .models li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: center;
     gap: var(--s-4);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: calc(var(--nav-h) + var(--s-5));
   }
-  .tier {
-    display: flex;
-    flex-direction: column;
-    padding: var(--s-5);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: #fff;
+  .model-name h3 {
+    font-size: 1.125rem;
   }
-  .tier-head {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    gap: var(--s-3);
-    color: var(--violet);
+  .model-name p {
+    font-size: 0.9375rem;
   }
-  .tier-head :global(.meter) {
-    margin-top: 0.6rem;
-  }
-  .tier h2 {
-    font-size: var(--fs-h3);
-    color: var(--ink);
-    margin-bottom: 0.15rem;
-  }
-  .tier-name {
-    font-size: var(--fs-small);
-    font-weight: 600;
-    color: var(--violet);
-  }
-  .meaning {
-    margin-block: var(--s-4) var(--s-6);
-    color: var(--ink-muted);
+  .status {
+    color: var(--text-2);
     font-size: var(--fs-small);
   }
-  .meaning span {
-    font-style: italic;
+  .hint {
+    margin-top: var(--s-4);
+    font-size: 0.9375rem;
+    max-width: 40em;
   }
-  .specs {
-    max-width: 40rem;
+  .block {
     margin-top: var(--s-8);
   }
-  .specs h2,
-  .names h2 {
-    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-    margin-bottom: var(--s-3);
+  .block h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
   }
-  .specs p {
-    color: var(--ink-muted);
-    margin-bottom: var(--s-5);
+  .intro {
+    margin-top: var(--s-3);
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--fs-small);
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    overflow: hidden;
+  .fields {
+    display: grid;
+    margin-top: var(--s-5);
+    border-top: 1px solid var(--border);
   }
-  thead th {
-    background: var(--violet-soft);
+  .fields div {
+    display: grid;
+    gap: var(--s-1) var(--s-5);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (min-width: 40rem) {
+    .fields div {
+      grid-template-columns: 11rem 1fr;
+    }
+  }
+  dt {
     font-weight: 600;
   }
-  th,
-  td {
-    text-align: left;
-    padding: 0.75rem var(--s-5);
+  dd {
+    margin: 0;
+    color: var(--text-2);
   }
-  tbody th {
-    font-weight: 500;
+  .actions {
+    margin-top: var(--s-5);
   }
-  tbody tr + tr > * ,
-  tbody tr:first-child > * {
-    border-top: 1px solid var(--line);
-  }
-  td {
-    color: var(--ink-muted);
-  }
-  .tier .status {
-    margin-top: auto;
-  }
-  .names {
-    max-width: 40rem;
-    margin-top: var(--s-8);
-  }
-  .names p {
-    color: var(--ink-muted);
-    margin-bottom: var(--s-5);
-  }
-
-  @media (max-width: 69.99rem) {
-    .tiers {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 39.99rem) {
-    .tiers {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .notice {
-      padding: var(--s-5);
-    }
+  .table-wrap {
+    margin-top: var(--s-4);
   }
 </style>

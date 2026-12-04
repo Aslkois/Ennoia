@@ -1,0 +1,20 @@
+---
+/**
+ * Runs before first paint so the page never flashes the wrong appearance.
+ * Kept inline and tiny on purpose. See DESIGN.md, section 5.
+ */
+---
+<script is:inline>
+  (function () {
+    var KEY = 'ennoia-appearance';
+    var pref = 'system';
+    try {
+      var stored = localStorage.getItem(KEY);
+      if (stored === 'light' || stored === 'dark' || stored === 'system') pref = stored;
+    } catch (e) {}
+    var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var root = document.documentElement;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.themePref = pref;
+  })();
+</script>

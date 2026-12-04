@@ -1,0 +1,33 @@
+---
+/**
+ * Position of a model in the planned family, smallest to flagship. Shows
+ * intended scale only, not measured capability.
+ */
+interface Props {
+  level: number;
+  total?: number;
+}
+const { level, total = 4 } = Astro.props;
+---
+<span class="tiers" role="img" aria-label={`Tier ${level} of ${total}`}>
+  {Array.from({ length: total }, (_, i) => (
+    <span class:list={['step', { on: i < level }]} style={`--h:${(i + 1) / total}`}></span>
+  ))}
+</span>
+<style>
+  .tiers {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 1.5rem;
+  }
+  .step {
+    width: 5px;
+    height: calc(var(--h) * 100%);
+    border-radius: 1px;
+    background: var(--border-strong);
+  }
+  .step.on {
+    background: var(--brand);
+  }
+</style>

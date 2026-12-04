@@ -1,0 +1,161 @@
+---
+/**
+ * Documentation layout for research, notes and reference pages:
+ * optional research sidebar, a readable column and an "On this page" list.
+ * See DESIGN.md, section 9.
+ */
+import Base from './Base.astro';
+import ResearchNav from '../components/ResearchNav.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Page heading, when it differs from the document title. */
+  heading?: string;
+  lead?: string;
+  /** Show the research sidebar. */
+  research?: boolean;
+  /** Headings for "On this page". */
+  toc?: { id: string; text: string }[];
+}
+const { title, description, heading = title, lead, research = false, toc = [] } = Astro.props;
+---
+<Base title={title} description={description}>
+  <div class:list={['container', 'docs', { 'has-side': research, 'has-toc': toc.length > 0 }]}>
+    {research && (
+      <aside class="side">
+        <ResearchNav />
+      </aside>
+    )}
+    <article class="content">
+      <header class="page-head">
+        <slot name="before-title" />
+        <h1>{heading}</h1>
+        {lead && <p class="lead">{lead}</p>}
+        <slot name="after-lead" />
+      </header>
+      <slot />
+    </article>
+    {toc.length > 0 && (
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul>
+          {toc.map((t) => (
+            <li><a href={`#${t.id}`} data-toc-link={t.id}>{t.text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</Base>
+
+<script>
+  // mark the section being read in "On this page"
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((a) => [a.dataset.tocLink!, a]),
+  );
+  const targets = [...links.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+  if (targets.length) {
+    const visible = new Set<string>();
+    const mark = () => {
+      const current = targets.find((t) => visible.has(t.id)) ?? null;
+      links.forEach((a, id) => a.toggleAttribute('aria-current', current?.id === id));
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+        mark();
+      },
+      { rootMargin: '-80px 0px -60% 0px' },
+    );
+    targets.forEach((t) => io.observe(t));
+  }
+</script>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6) clamp(2rem, 4vw, 4rem);
+    padding-block: clamp(2rem, 1rem + 3vw, 4rem) var(--section);
+  }
+  .content {
+    min-width: 0;
+    max-width: 44rem;
+  }
+  .page-head {
+    padding-bottom: var(--s-6);
+    margin-bottom: var(--s-6);
+    border-bottom: 1px solid var(--border);
+  }
+  .page-head .lead {
+    margin-top: var(--s-4);
+  }
+
+  @media (min-width: 64rem) {
+    .docs.has-side {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    .docs.has-toc:not(.has-side) {
+      grid-template-columns: minmax(0, 1fr) 13rem;
+    }
+    .side {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--s-5));
+      align-self: start;
+      max-height: calc(100vh - var(--nav-h) - var(--s-6));
+      overflow-y: auto;
+    }
+  }
+  @media (min-width: 80rem) {
+    .docs.has-side.has-toc {
+      grid-template-columns: 14rem minmax(0, 1fr) 13rem;
+    }
+  }
+
+  .toc {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .docs:not(.has-side) .toc {
+      display: block;
+    }
+  }
+  @media (min-width: 80rem) {
+    .toc {
+      display: block;
+    }
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-5));
+    align-self: start;
+    font-size: var(--fs-small);
+  }
+  .toc-title {
+    margin-bottom: var(--s-2);
+    font-weight: 600;
+  }
+  .toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--border);
+  }
+  .toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.35rem 0 0.35rem 0.875rem;
+    border-left: 2px solid transparent;
+    color: var(--text-2);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .toc a:hover {
+    color: var(--text);
+  }
+  .toc a[aria-current] {
+    color: var(--text);
+    border-left-color: var(--brand);
+  }
+</style>

@@ -19,12 +19,12 @@ const { chromium } = require('playwright');
 
 const origin = process.argv[2] ?? 'http://localhost:4321/Ennoia/';
 const out = (f) => new URL(`../public/${f}`, import.meta.url).pathname;
-const CANVAS = '#FAF9F7';
+const CANVAS = '#FAFAFA';
 
 const icons = [
   // 32 px: optically adjusted stroke and focal point (DESIGN.md, "Small sizes")
-  { file: 'favicon-32.png', svg: tileSvg({ size: 32, background: CANVAS, scale: 0.84, radius: 0.22, strokeWidth: 7, dotRadius: 5.5 }) },
-  // app icons: canonical stroke, full-bleed warm white, mark inside the maskable safe zone
+  { file: 'favicon-32.png', svg: tileSvg({ size: 32, background: CANVAS, scale: 0.8, radius: 0.22, strokeWidth: 7, dotRadius: 5.5 }) },
+  // app icons: canonical stroke, full-bleed neutral, mark inside the maskable safe zone
   { file: 'apple-touch-icon.png', svg: tileSvg({ size: 180, background: CANVAS, scale: 0.6 }) },
   { file: 'icon-192.png', svg: tileSvg({ size: 192, background: CANVAS, scale: 0.6 }) },
   { file: 'icon-512.png', svg: tileSvg({ size: 512, background: CANVAS, scale: 0.6 }) },

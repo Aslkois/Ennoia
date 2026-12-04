@@ -66,16 +66,34 @@ export const family = [
   { name: 'Sophia', tier: 'Flagship', meaning: 'wisdom', level: 4 },
 ] as const;
 
-/** The fields every experiment write-up records, successful or not. */
-export const recordFields = [
-  'Hypothesis',
-  'Configuration',
-  'Hardware',
-  'Baselines',
-  'Measurements',
-  'Limitations',
-  'Outcome, including failure',
+/** The record every experiment is written up against, successful or not. */
+export const record = [
+  ['hypothesis', 'What is expected to happen, and why'],
+  ['configuration', 'Model, data, optimizer and every setting needed to rerun it'],
+  ['hardware', 'Devices, memory and wall-clock time'],
+  ['baselines', 'Well-tuned comparisons at matched compute'],
+  ['measurements', 'Quality, training and inference cost, memory, latency, throughput'],
+  ['limitations', 'What the result does not show'],
+  ['outcome', 'Including failure'],
 ] as const;
 
-/** Specifications that have not been established for any model. */
-export const unsetFields = ['Parameter count', 'Architecture', 'Hardware requirements', 'Benchmarks', 'Release date'] as const;
+/** What each model release will document. Nothing here exists yet. */
+export const releaseFields = [
+  { name: 'Model card', detail: 'Intended use, training data summary, limitations and risks' },
+  { name: 'Specifications', detail: 'Parameter count, architecture, context length, numerical formats' },
+  { name: 'Research report', detail: 'The experiments behind the design, with their records' },
+  { name: 'Weights', detail: 'Downloadable checkpoints and their license' },
+  { name: 'Source code', detail: 'Training and inference code in this repository' },
+  { name: 'Deployment', detail: 'Hardware requirements and instructions for running the model' },
+  { name: 'Evaluations', detail: 'Benchmark results with the code and settings that produced them' },
+] as const;
+
+/** Technical notes under /research/. */
+export const notes = [
+  {
+    slug: 'memory-estimates',
+    title: 'Estimating the memory a model needs',
+    summary:
+      'The arithmetic behind the memory figures on the home page: bytes per parameter for each numerical format, the optimizer state of mixed-precision training, and what the estimate leaves out.',
+  },
+] as const;

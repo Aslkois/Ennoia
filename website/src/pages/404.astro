@@ -2,27 +2,24 @@
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/url';
 ---
-<Base title="Page not found" description="This page does not exist on the ennoia website.">
-  <section class="container nf">
+<Base title="Page not found" description="This page does not exist.">
+  <div class="container nf">
     <h1>Page not found</h1>
-    <p class="lead">The page you asked for does not exist. It may have moved when the site was redesigned.</p>
+    <p class="lead">The address may be mistyped, or the page may have moved.</p>
     <div class="actions">
-      <a class="button button-primary" href={url()}>Go to the home page</a>
-      <a class="button button-secondary" href={url('research/')}>View research</a>
+      <a class="btn btn-primary" href={url()}>Go to the home page</a>
+      <a class="btn btn-secondary" href={url('research/')}>Open research</a>
     </div>
-  </section>
+  </div>
 </Base>
 <style>
   .nf {
-    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
-    min-height: 55vh;
-  }
-  h1 {
-    margin-bottom: var(--s-4);
+    padding-block: var(--section);
   }
   .lead {
-    color: var(--ink-muted);
-    max-width: 36rem;
-    margin-bottom: var(--s-6);
+    margin-top: var(--s-4);
+  }
+  .actions {
+    margin-top: var(--s-6);
   }
 </style>

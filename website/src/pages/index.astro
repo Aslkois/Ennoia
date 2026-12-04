@@ -1,15 +1,245 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/home/Hero.astro';
-import Research from '../components/home/Research.astro';
-import Family from '../components/home/Family.astro';
-import About from '../components/home/About.astro';
-import Closing from '../components/home/Closing.astro';
+import Icon from '../components/Icon.astro';
+import MemoryDemo from '../components/MemoryDemo.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import TierScale from '../components/TierScale.astro';
+import { directions, family, record } from '../lib/content';
+import { url, REPO } from '../lib/url';
+
+const pad = Math.max(...record.map(([k]) => k.length)) + 2;
+const recordYaml = record.map(([k, v]) => `${(k + ':').padEnd(pad)}${v}`).join('\n');
 ---
-<Base description="Ennoia is independent research into more efficient AI architectures and a planned open-source model family. No models or results have been released yet.">
-  <Hero />
-  <Research />
-  <Family />
-  <About />
-  <Closing />
+<Base description="Ennoia is an independent research project and a planned family of open-source language models, studying how much capability a model can reach for the computation it takes to train and run.">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">Intelligence with less computation.</h1>
+        <p class="lead">
+          Ennoia is an independent research project and a planned family of open-source language models. It studies
+          how much capability a model can reach for the compute and memory it takes to train and run.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href={url('research/')}>Read the research</a>
+          <a class="btn btn-secondary" href={REPO}><Icon name="github" />View on GitHub</a>
+        </div>
+      </div>
+      <MemoryDemo />
+    </div>
+  </section>
+
+  <section class="section rule" aria-labelledby="research-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="research-title">Research directions</h2>
+        <a class="more" href={url('research/')}>All research</a>
+      </div>
+      <ul class="cells directions">
+        {directions.map((d) => (
+          <li>
+            <a class="cell-link" href={url(`research/#${d.id}`)}>
+              <h3>{d.title}</h3>
+              <p>{d.summary}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section rule" aria-labelledby="record-title">
+    <div class="container split">
+      <div class="split-copy">
+        <h2 id="record-title">Every experiment gets the same record</h2>
+        <p class="lead">
+          Successful or not, each experiment is written up with what it takes to repeat it. Efficiency is judged
+          against quality, cost, memory, latency and throughput together, never parameter count alone.
+        </p>
+        <a class="more" href={url('research/#reporting')}>How results are reported</a>
+      </div>
+      <CodeBlock name="experiment.yaml" lang="yaml" code={recordYaml} />
+    </div>
+  </section>
+
+  <section class="section rule" aria-labelledby="family-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="family-title">The model family</h2>
+          <p class="lead">Four planned models, each aimed at a different balance of capability and computational cost.</p>
+        </div>
+        <a class="more" href={url('models/')}>Model details</a>
+      </div>
+      <ul class="cells family">
+        {family.map((m) => (
+          <li>
+            <a class="cell-link" href={url(`models/#${m.name.toLowerCase()}`)}>
+              <TierScale level={m.level} />
+              <h3>Ennoia {m.name}</h3>
+              <p>{m.tier}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="family-status">
+        In research. Specifications, weights and evaluations will be published with each model.
+      </p>
+    </div>
+  </section>
+
+  <section class="closing rule" aria-labelledby="closing-title">
+    <div class="container closing-inner">
+      <div>
+        <h2 id="closing-title">Follow the work on GitHub</h2>
+        <p class="muted">Plans, code and licensing are in the public repository.</p>
+      </div>
+      <a class="btn btn-primary" href={REPO}><Icon name="github" />Open the repository</a>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 1rem + 5vw, 5.5rem) clamp(3.5rem, 7vw, 6rem);
+  }
+  .hero-grid {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: var(--fs-display);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    max-width: 10ch;
+  }
+  .hero .lead {
+    margin-top: var(--s-5);
+    max-width: 30em;
+  }
+  .hero .actions {
+    margin-top: var(--s-6);
+  }
+  @media (min-width: 64rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-6);
+    margin-bottom: var(--s-7);
+  }
+  .section-head .lead {
+    margin-top: var(--s-3);
+    max-width: 30em;
+  }
+  .more {
+    font-weight: 550;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .more:hover {
+    text-decoration: underline;
+  }
+
+  .directions {
+    grid-template-columns: 1fr;
+  }
+  .directions h3 {
+    margin-top: var(--s-1);
+  }
+  @media (min-width: 40rem) {
+    .directions {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .directions li:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .directions {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .directions li {
+      grid-column: span 2;
+    }
+    .directions li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+    .directions li:nth-child(n + 4) p {
+      max-width: 30em;
+    }
+  }
+  .directions .cell-link {
+    min-height: 11rem;
+  }
+
+  .split {
+    display: grid;
+    gap: var(--s-6);
+    align-items: center;
+  }
+  .split-copy .lead {
+    margin-top: var(--s-4);
+  }
+  .split-copy .more {
+    margin-top: var(--s-3);
+  }
+  @media (min-width: 64rem) {
+    .split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+
+  .family {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 64rem) {
+    .family {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .family .cell-link {
+    gap: var(--s-1);
+    padding-top: var(--s-6);
+  }
+  .family .cell-link :global(.tiers) {
+    margin-bottom: var(--s-5);
+  }
+  .family-status {
+    margin-top: var(--s-4);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  @media (max-width: 24rem) {
+    .family {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .closing {
+    padding-block: var(--s-8);
+  }
+  .closing-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5) var(--s-7);
+  }
+  .closing h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  }
+  .closing p {
+    margin-top: var(--s-2);
+  }
+</style>

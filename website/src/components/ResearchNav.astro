@@ -1,0 +1,133 @@
+---
+/** Sidebar for /research/ pages. A disclosure below 64rem. */
+import { directions, notes } from '../lib/content';
+import { url } from '../lib/url';
+
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const index = url('research/');
+const groups = [
+  {
+    title: 'Directions',
+    items: directions.map((d) => ({ label: d.title, href: `${index}#${d.id}` })),
+  },
+  {
+    title: 'Methods',
+    items: [{ label: 'How results are reported', href: `${index}#reporting` }],
+  },
+  {
+    title: 'Notes',
+    items: notes.map((n) => ({ label: n.title, href: url(`research/${n.slug}/`), page: true })),
+  },
+];
+---
+<details class="research-nav" data-research-nav>
+  <summary>Research pages</summary>
+  <nav aria-label="Research">
+    <a class="top" href={index} aria-current={here === index ? 'page' : undefined}>Overview</a>
+    {groups.map((g) => (
+      <div class="group">
+        <p class="group-title">{g.title}</p>
+        <ul>
+          {g.items.map((i) => (
+            <li>
+              <a href={i.href} aria-current={'page' in i && here === i.href ? 'page' : undefined}>{i.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+</details>
+
+<script>
+  // collapsed by default on narrow screens, always open on wide ones
+  const nav = document.querySelector<HTMLDetailsElement>('[data-research-nav]');
+  if (nav) {
+    const mq = matchMedia('(min-width: 64rem)');
+    const sync = () => (nav.open = mq.matches);
+    mq.addEventListener('change', sync);
+    sync();
+  }
+</script>
+
+<style>
+  .research-nav {
+    font-size: 0.9375rem;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    font-weight: 550;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.25rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--t-med) var(--ease);
+  }
+  [open] summary::after {
+    margin-top: 0.25rem;
+    transform: rotate(225deg);
+  }
+  nav {
+    padding: var(--s-3) 0 var(--s-2);
+  }
+  @media (min-width: 64rem) {
+    summary {
+      display: none;
+    }
+    nav {
+      padding: 0;
+    }
+  }
+  .group {
+    margin-top: var(--s-5);
+  }
+  .group-title {
+    margin-bottom: var(--s-1);
+    padding-left: 0.625rem;
+    font-weight: 600;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: block;
+    padding: 0.4rem 0.625rem;
+    border-radius: var(--r-sm);
+    color: var(--text-2);
+    text-decoration: none;
+    line-height: 1.4;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  a:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  a[aria-current='page'] {
+    background: var(--brand-soft);
+    color: var(--text);
+    font-weight: 550;
+  }
+  .top {
+    font-weight: 550;
+    color: var(--text);
+  }
+</style>

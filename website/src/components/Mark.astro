@@ -1,38 +1,26 @@
 ---
-/**
- * The canonical ennoia mark. Geometry comes only from src/brand/mark.ts.
- * Use on light surfaces (canvas, soft violet, white). Never rotate,
- * animate, recolor or redraw it.
- */
-import { MARK_VIEWBOX, MARK_PATH, MARK_STROKE_WIDTH, MARK_DOT, VIOLET, GOLD } from '../brand/mark';
-
+/** The canonical mark, inline. Takes its color from `color` (default --brand). */
+import { MARK_VIEWBOX, MARK_PATH, MARK_STROKE_WIDTH, MARK_DOT } from '../brand/mark';
 interface Props {
-  /** CSS length for width and height. */
   size?: string;
-  /** Accessible name. Omit when the mark sits next to the wordmark. */
-  label?: string;
   class?: string;
+  label?: string;
 }
-const { size = '2rem', label, class: className } = Astro.props;
+const { size = '2rem', class: className, label } = Astro.props;
 ---
 <svg
   class:list={['mark', className]}
   viewBox={MARK_VIEWBOX}
   width={size}
   height={size}
-  style={`width:${size};height:${size}`}
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
   focusable="false"
-  xmlns="http://www.w3.org/2000/svg"
->
-  <path d={MARK_PATH} stroke={VIOLET} stroke-width={MARK_STROKE_WIDTH} fill="none" stroke-linecap="round" />
-  <circle cx={MARK_DOT.cx} cy={MARK_DOT.cy} r={MARK_DOT.r} fill={GOLD} />
-</svg>
+><path d={MARK_PATH} stroke="currentColor" stroke-width={MARK_STROKE_WIDTH} fill="none" stroke-linecap="round" /><circle cx={MARK_DOT.cx} cy={MARK_DOT.cy} r={MARK_DOT.r} fill="currentColor" /></svg>
 <style>
   .mark {
+    color: var(--brand);
     flex: none;
-    overflow: visible;
   }
 </style>
