@@ -1,0 +1,24 @@
+---
+import Mark from './Mark.astro';
+interface Props { mark?: boolean; class?: string; size?: string }
+const { mark = true, class: cls, size } = Astro.props;
+---
+<span class:list={['wordmark', cls]} style={size ? `font-size:${size}` : undefined}>
+  {mark && <Mark size="1.15em" line={1.2} cut="small" />}
+  <span class="wordmark-text">ennoia</span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42em;
+    font-family: var(--serif);
+    font-variation-settings: 'opsz' 72;
+    font-weight: 420;
+    letter-spacing: 0.015em;
+    line-height: 1;
+  }
+  .wordmark :global(.mark) { transform: translateY(-0.04em); }
+  .wordmark-text { transform: translateY(-0.06em); }
+</style>

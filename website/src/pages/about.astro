@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { url, REPO } from '../lib/url';
+---
+<Base title="About" description="What the name ennoia means, the research philosophy behind it, and what an independent project means here.">
+  <header class="name">
+    <p class="greek huge" lang="grc" aria-hidden="true">ἔννοια</p>
+    <div class="name-copy">
+      <h1>ennoia <span class="pron">en·noi·a</span></h1>
+      <p class="lede">
+        Ancient Greek for a thought, a notion, a conception: what is held in the mind when something has been
+        understood.
+      </p>
+    </div>
+  </header>
+
+  <section class="etym" aria-labelledby="etym-title">
+    <h2 id="etym-title" class="visually-hidden">Etymology</h2>
+    <div class="parts">
+      <div class="part">
+        <span class="greek" lang="grc">ἐν</span>
+        <span class="tr">en</span>
+        <span class="mean">in</span>
+      </div>
+      <span class="op" aria-hidden="true">+</span>
+      <div class="part">
+        <span class="greek" lang="grc">νόος, νοῦς</span>
+        <span class="tr">noos, nous</span>
+        <span class="mean">mind, thought</span>
+      </div>
+      <span class="op" aria-hidden="true">→</span>
+      <div class="part result">
+        <span class="greek" lang="grc">ἔννοια</span>
+        <span class="tr">ennoia</span>
+        <span class="mean">that which is in the mind</span>
+      </div>
+    </div>
+    <p class="etym-note">
+      The word comes from <i>ennoeō</i>, to have in mind or to consider. The Stoic philosophers used it for
+      a concept, and spoke of <i>koinai ennoiai</i>, the common conceptions that form in any reasoning mind.
+      The name is a reminder that the subject of this work is thought, not size.
+    </p>
+  </section>
+
+  <section class="essay" aria-labelledby="essay-title">
+    <div class="margin"><Mark size="4rem" line={1} /></div>
+    <div class="essay-body">
+      <h2 id="essay-title">An independent project.</h2>
+      <p>
+        ennoia is independent research into how much capability an artificial intelligence model can achieve
+        relative to the computation needed to train and run it. It is planned as a family of language models,
+        but the models are the second step. The first is understanding where computation goes and what it buys.
+      </p>
+      <p>
+        Independent means the questions come first. There is no product to ship on a schedule and no
+        benchmark to win for its own sake. Foundational research is kept separately; ennoia is where findings
+        that survive testing will be implemented.
+      </p>
+      <h3>What the work values</h3>
+      <p>
+        Reproducibility over impressiveness. Experiments record their hypotheses, configurations, hardware,
+        baselines, measurements and limitations, and failed experiments are written up alongside successful
+        ones.
+      </p>
+      <p>
+        Accessibility over scale. Progress should not depend only on industrial-scale infrastructure. The
+        repository’s original software is licensed under the GNU Affero General Public License v3, so that work
+        built on it stays open.
+      </p>
+      <p>
+        Honest measurement over parameter counts. Efficiency is judged against quality, cost, memory, latency
+        and throughput together.
+      </p>
+      <h3>Where things stand</h3>
+      <p>
+        ennoia is in its foundational research phase. No trained models, weights or benchmark results have been
+        released. This website is an exploratory prototype of the project’s identity, not an announcement.
+      </p>
+      <div class="links">
+        <a class="action" href={url('research')}>
+          <Mark size="1.35em" line={1.4} cut="small" />
+          Explore our research
+        </a>
+        <a class="link" href={REPO}>The repository on GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .name {
+    position: relative;
+    min-height: 92svh;
+    display: grid;
+    align-items: end;
+    padding: 9rem var(--gutter) 4rem;
+    overflow: hidden;
+  }
+  .huge {
+    position: absolute;
+    right: -3vw;
+    top: 7rem;
+    margin: 0;
+    font-size: clamp(7rem, 27vw, 28rem);
+    line-height: 0.8;
+    color: #767c66;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .name-copy { position: relative; max-width: 38rem; }
+  h1 { font-size: var(--t-5); font-variation-settings: 'opsz' 96; margin-bottom: 1.5rem; }
+  .pron { font-family: var(--sans); font-size: var(--t-1); letter-spacing: 0.02em; color: var(--olive-ink); white-space: nowrap; }
+
+  .etym {
+    padding: clamp(4rem, 10vh, 7rem) var(--gutter);
+    border-top: var(--line) solid var(--obsidian);
+    margin-inline: var(--gutter);
+    padding-inline: 0;
+  }
+  .parts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); margin-bottom: 3rem; }
+  .part { display: grid; gap: 0.25rem; }
+  .part .greek { font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1.1; }
+  .tr { font-family: var(--serif); font-style: italic; font-variation-settings: 'opsz' 24; font-size: var(--t-2); }
+  .mean { color: var(--olive-ink); font-size: 0.95rem; }
+  .op { font-family: var(--sans); font-weight: 200; font-size: clamp(2rem, 4vw, 3.4rem); color: var(--olive-ink); line-height: 1.2; }
+  .result .greek { color: var(--obsidian); }
+  .etym-note { margin-left: auto; max-width: 34em; font-family: var(--serif); font-variation-settings: 'opsz' 20; font-size: var(--t-2); line-height: 1.45; }
+
+  .essay {
+    display: grid;
+    grid-template-columns: minmax(3rem, 3fr) minmax(0, 6fr) minmax(0, 2fr);
+    gap: 2rem var(--gutter);
+    padding: clamp(5rem, 12vh, 8rem) var(--gutter) clamp(6rem, 14vh, 10rem);
+  }
+  .margin { color: var(--olive); justify-self: end; }
+  .essay-body { max-width: 36rem; }
+  .essay h2 { font-size: var(--t-4); font-variation-settings: 'opsz' 72; margin-bottom: 2rem; }
+  .essay h3 { font-size: var(--t-2); font-style: italic; font-variation-settings: 'opsz' 28; margin: 3rem 0 1rem; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; margin-top: 3rem; }
+  @media (max-width: 52rem) {
+    .essay { grid-template-columns: 1fr; }
+    .margin { justify-self: start; }
+    .huge { top: 8rem; right: -10vw; }
+    .etym-note { margin-left: 0; }
+  }
+</style>

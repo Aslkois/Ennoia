@@ -1,0 +1,50 @@
+---
+/**
+ * Renders a brand symbol. Lines use a non-scaling stroke so the hairline
+ * stays the same physical weight at every size; at 32 px and below the
+ * concept's small optical cut is used when it has one.
+ */
+import { byId, type Shape } from '../lib/marks';
+interface Props {
+  concept?: string;
+  shapes?: Shape[];
+  /** pixel size, or any CSS length */
+  size?: number | string;
+  /** base line weight in CSS pixels */
+  line?: number;
+  cut?: 'auto' | 'display' | 'small';
+  label?: string;
+  class?: string;
+}
+const { concept = 'noetic', shapes: given, size, line = 1.25, cut = 'auto', label, class: cls } = Astro.props;
+const c = byId(concept);
+const useSmall = cut === 'small' || (cut === 'auto' && typeof size === 'number' && size <= 32);
+const shapes = given ?? (useSmall && c.small ? c.small : c.shapes);
+const dim = typeof size === 'number' ? `${size}px` : size;
+---
+<svg
+  class:list={['mark', cls]}
+  viewBox="0 0 100 100"
+  style={dim ? `width:${dim};height:${dim}` : undefined}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {shapes.map((s) =>
+    s.kind === 'fill' ? (
+      <path d={s.d} fill="currentColor" opacity={s.opacity} />
+    ) : (
+      <path
+        d={s.d}
+        fill="none"
+        stroke="currentColor"
+        stroke-width={line * (s.w ?? 1)}
+        vector-effect="non-scaling-stroke"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity={s.opacity}
+      />
+    )
+  )}
+</svg>

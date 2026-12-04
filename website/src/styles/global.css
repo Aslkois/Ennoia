@@ -1,0 +1,199 @@
+/* =========================================================
+   ennoia — global tokens and base styles
+   ========================================================= */
+
+:root {
+  /* palette */
+  --obsidian: #171815;
+  --parchment: #e9e5d9;
+  --olive: #858b73;
+  --stone: #a8a79b;
+  --olive-ink: #545a45;   /* olive that passes AA as text on parchment */
+  --vellum: #ddd8c8;      /* a deeper sheet for plates */
+  --moss: #23251f;        /* lifted obsidian */
+  --lichen: #c3c7b0;      /* olive tint for text on obsidian */
+
+  /* type */
+  --serif: 'Bodoni Moda Variable', 'Bodoni 72', 'Didot', Georgia, serif;
+  --sans: 'Commissioner Variable', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --greek: 'GFS Didot', 'Bodoni Moda Variable', serif;
+
+  /* modular scale, perfect fourth from 1.0625rem body */
+  --t-0: 0.8125rem;
+  --t-1: 1.0625rem;
+  --t-2: 1.4rem;
+  --t-3: 1.875rem;
+  --t-4: clamp(2.1rem, 3.6vw, 3.3rem);
+  --t-5: clamp(2.8rem, 6.4vw, 6rem);
+  --t-6: clamp(3.4rem, 10.5vw, 10.5rem);
+
+  --measure: 34em;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --line: 1.25px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.2, 1);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--parchment);
+  color: var(--obsidian);
+  font-family: var(--sans);
+  font-size: var(--t-1);
+  line-height: 1.6;
+  font-weight: 380;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+img, svg { display: block; max-width: 100%; }
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.02;
+  margin: 0;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+p { margin: 0 0 1em; text-wrap: pretty; max-width: var(--measure); }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+
+::selection { background: var(--olive); color: var(--parchment); }
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 1px;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 100;
+  background: var(--obsidian);
+  color: var(--parchment);
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+}
+.skip:focus { top: 1rem; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- surfaces ---------- */
+
+.on-dark {
+  background: var(--obsidian);
+  color: var(--parchment);
+  color-scheme: dark;
+}
+.on-dark ::selection { background: var(--parchment); color: var(--obsidian); }
+.on-olive { background: var(--olive); color: var(--obsidian); }
+
+/* ---------- shared type roles ---------- */
+
+.display {
+  font-family: var(--serif);
+  font-size: var(--t-6);
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  font-family: var(--serif);
+  font-variation-settings: 'opsz' 28;
+  font-size: var(--t-2);
+  line-height: 1.35;
+  max-width: 26em;
+}
+
+.greek { font-family: var(--greek); letter-spacing: 0; }
+
+.small { font-size: var(--t-0); line-height: 1.5; letter-spacing: 0.01em; }
+
+/* folio: the section numeral that sits in the margin. The page is a sequence,
+   so the numerals carry information. */
+.folio {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--t-1);
+  font-variation-settings: 'opsz' 11;
+}
+
+/* ---------- actions ---------- */
+
+.action {
+  --pad: 1.05rem 1.5rem 1.1rem 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: var(--pad);
+  background: var(--obsidian);
+  color: var(--parchment);
+  font-family: var(--sans);
+  font-size: var(--t-1);
+  font-weight: 480;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  border: var(--line) solid var(--obsidian);
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.action .mark { width: 1.35em; height: 1.35em; transition: transform 0.7s var(--ease); }
+.action:hover { background: transparent; color: var(--obsidian); }
+.action:hover .mark { transform: rotate(-200deg); }
+
+.on-dark .action { background: var(--parchment); color: var(--obsidian); border-color: var(--parchment); }
+.on-dark .action:hover { background: transparent; color: var(--parchment); }
+
+.link {
+  position: relative;
+  display: inline-block;
+  font-weight: 450;
+  text-decoration: none;
+  padding-bottom: 0.2em;
+}
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: var(--line);
+  background: currentColor;
+  transform-origin: right;
+  transition: transform 0.5s var(--ease);
+}
+.link:hover::after { transform: scaleX(0.18); }
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

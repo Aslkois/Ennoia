@@ -1,0 +1,82 @@
+---
+/**
+ * Section VI. The mark at full width, drawn by the visitor's own scrolling,
+ * and a closing statement that returns to the question.
+ */
+import { noeticPoints } from '../../lib/marks';
+import { smoothPath } from '../../lib/spiral';
+import { url } from '../../lib/url';
+import Mark from '../Mark.astro';
+const g = noeticPoints({ margin: 4 });
+const d = smoothPath(g.pts, 4);
+---
+<section class="closing on-dark" aria-labelledby="closing-title" data-progress>
+  <svg class="big" viewBox="0 0 100 100" aria-hidden="true">
+    <path d={d} pathLength="1" />
+    <circle cx={g.limit.x} cy={g.limit.y} r="1.1" />
+  </svg>
+
+  <div class="copy">
+    <h2 id="closing-title" class="display">Twenty watts.</h2>
+    <p class="lede">
+      That is roughly the power a human brain runs on. Whatever intelligence is, it does not appear to
+      need unlimited computation. That is reason enough to keep asking how much it does need.
+    </p>
+    <div class="actions">
+      <a class="action" href={url('research')}>
+        <Mark size="1.35em" line={1.4} cut="small" />
+        Explore our research
+      </a>
+      <a class="link" href={url('about')}>Why the name ennoia</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .closing {
+    position: relative;
+    min-height: 130vh;
+    display: grid;
+    align-items: end;
+    padding: 0 var(--gutter) clamp(5rem, 14vh, 9rem);
+    overflow: hidden;
+  }
+  .big {
+    position: absolute;
+    left: -8vw;
+    top: 4vh;
+    width: min(118vh, 100vw);
+    height: auto;
+    overflow: visible;
+  }
+  .big path {
+    fill: none;
+    stroke: var(--olive);
+    stroke-width: 0.16;
+    stroke-linecap: round;
+  }
+  .big circle { fill: var(--parchment); }
+  :global(.js) .big path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - clamp(0, (var(--p, 0) - 0.08) * 2.4, 1));
+  }
+  :global(.js) .big circle {
+    opacity: clamp(0, (var(--p, 0) - 0.45) * 8, 1);
+  }
+  .copy {
+    position: relative;
+    justify-self: end;
+    width: min(100%, 34rem);
+  }
+  .display { font-size: clamp(3.4rem, 9.5vw, 10rem); margin-bottom: 2rem; }
+  .lede { margin-bottom: 2.5rem; color: var(--lichen); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .big path { stroke-dashoffset: 0; }
+    :global(.js) .big circle { opacity: 1; }
+  }
+  @media (max-width: 52rem) {
+    .closing { min-height: 110vh; }
+    .big { width: 130vw; left: -30vw; top: 2vh; }
+  }
+</style>

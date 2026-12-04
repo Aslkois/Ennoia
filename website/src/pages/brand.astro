@@ -1,0 +1,530 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import Wordmark from '../components/Wordmark.astro';
+import { concepts, noeticPoints } from '../lib/marks';
+import { smoothPath } from '../lib/spiral';
+import { iconSvg, appIconSvg } from '../lib/icon';
+import { url } from '../lib/url';
+
+/* ---------- construction: osculating circles along the primary line ---------- */
+const g = noeticPoints();
+const osc = [0.34, 0.58, 0.76, 0.88].map((t) => {
+  const i = Math.round(t * (g.pts.length - 1));
+  const k = 24;
+  const a = g.pts[i - k], b = g.pts[i], c = g.pts[i + k];
+  const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+  const ux = ((a.x ** 2 + a.y ** 2) * (b.y - c.y) + (b.x ** 2 + b.y ** 2) * (c.y - a.y) + (c.x ** 2 + c.y ** 2) * (a.y - b.y)) / d;
+  const uy = ((a.x ** 2 + a.y ** 2) * (c.x - b.x) + (b.x ** 2 + b.y ** 2) * (a.x - c.x) + (c.x ** 2 + c.y ** 2) * (b.x - a.x)) / d;
+  return { x: b.x, y: b.y, cx: ux, cy: uy, r: Math.hypot(b.x - ux, b.y - uy) };
+});
+const line = smoothPath(g.pts, 6);
+
+/* ---------- colour ---------- */
+const palette = [
+  { name: 'Obsidian', hex: '#171815', role: 'Ink, dark grounds' },
+  { name: 'Parchment', hex: '#E9E5D9', role: 'Paper, light grounds' },
+  { name: 'Olive', hex: '#858B73', role: 'Accent field, artwork' },
+  { name: 'Stone', hex: '#A8A79B', role: 'Hairlines, secondary art' },
+  { name: 'Olive ink', hex: '#545A45', role: 'Secondary text on parchment' },
+  { name: 'Lichen', hex: '#C3C7B0', role: 'Secondary text on obsidian' },
+  { name: 'Vellum', hex: '#DDD8C8', role: 'Plates on parchment' },
+  { name: 'Moss', hex: '#23251F', role: 'Plates on obsidian' },
+];
+const lum = (hex: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+const pairs: [string, string, string, string][] = [
+  ['#171815', '#E9E5D9', 'Obsidian', 'Parchment'],
+  ['#E9E5D9', '#171815', 'Parchment', 'Obsidian'],
+  ['#171815', '#858B73', 'Obsidian', 'Olive'],
+  ['#545A45', '#E9E5D9', 'Olive ink', 'Parchment'],
+  ['#C3C7B0', '#171815', 'Lichen', 'Obsidian'],
+  ['#858B73', '#171815', 'Olive', 'Obsidian'],
+  ['#858B73', '#E9E5D9', 'Olive', 'Parchment'],
+  ['#A8A79B', '#E9E5D9', 'Stone', 'Parchment'],
+];
+const grade = (r: number) => (r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'Large text and graphics only' : 'Decoration only');
+
+const sizes = [128, 64, 48, 32, 24, 20, 16, 12];
+const favLight = iconSvg({ fg: '#171815' });
+const favDark = iconSvg({ fg: '#E9E5D9' });
+const apps = [
+  { bg: '#171815', fg: '#E9E5D9', name: 'Obsidian' },
+  { bg: '#E9E5D9', fg: '#171815', name: 'Parchment' },
+  { bg: '#858B73', fg: '#171815', name: 'Olive' },
+];
+const dataUri = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+const families = [
+  { key: 'spiral', title: 'Spiral concepts' },
+  { key: 'alternative', title: 'Other organic symbols' },
+  { key: 'superseded', title: 'Superseded: the calligraphic direction' },
+] as const;
+const verdictLabel = { primary: 'Primary', shortlist: 'Shortlisted', explore: 'Exploring', retired: 'Retired', superseded: 'Superseded' };
+---
+<Base title="Brand" description="An internal gallery for reviewing the ennoia identity: symbol concepts, wordmarks, type, colour and applications.">
+  <header class="head">
+    <div>
+      <h1 class="display">Brand <br />exploration.</h1>
+    </div>
+    <div class="head-note">
+      <p class="lede">An internal gallery for reviewing and refining the ennoia identity. Everything here is a working draft.</p>
+      <nav aria-label="On this page" class="toc">
+        <a href="#mark">The mark</a>
+        <a href="#concepts">Concepts</a>
+        <a href="#legibility">Small sizes</a>
+        <a href="#wordmark">Wordmark</a>
+        <a href="#type">Type</a>
+        <a href="#colour">Colour</a>
+        <a href="#applications">Applications</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== the mark ===== -->
+  <section id="mark" class="mark-sec" aria-labelledby="mark-title">
+    <div class="mark-pair">
+      <figure class="tile light"><Mark size="100%" line={1.4} label="The noetic spiral on parchment" /></figure>
+      <figure class="tile dark"><Mark size="100%" line={1.4} label="The noetic spiral on obsidian" /></figure>
+    </div>
+    <div class="mark-text">
+      <h2 id="mark-title">The noetic spiral.</h2>
+      <p>
+        A single hairline whose curvature rises steadily along its length. It enters almost straight, bends,
+        and coils toward a point it approaches but never reaches. The small focal point marks that limit:
+        a thought, and the concept it is converging on.
+      </p>
+      <p>
+        The line is computed rather than drawn, so its asymmetry is structural, not decorative. The stroke
+        never tapers; it keeps one weight from end to end.
+      </p>
+    </div>
+
+    <figure class="construction">
+      <svg viewBox="0 0 100 100" role="img" aria-labelledby="cons-desc">
+        <desc id="cons-desc">Construction drawing. Circles of curvature at four points along the line shrink as the line coils inward toward its limit point.</desc>
+        {osc.map((o) => (
+          <g>
+            <circle class="osc" cx={o.cx} cy={o.cy} r={o.r} />
+            <line class="rad" x1={o.cx} y1={o.cy} x2={o.x} y2={o.y} />
+            <circle class="tick" cx={o.x} cy={o.y} r="0.9" />
+          </g>
+        ))}
+        <path class="cons-line" d={line} />
+        <circle class="lim" cx={g.limit.x} cy={g.limit.y} r="2.6" />
+      </svg>
+      <figcaption>
+        <p class="formula" aria-label="kappa of s equals A divided by the square root of L minus s, minus C"><i>κ</i>(<i>s</i>) = <i>A</i> / √(<i>L</i> − <i>s</i>) − <i>C</i></p>
+        <p class="small">
+          Curvature κ grows without bound as arc length s approaches L, so the line spirals toward a limit at
+          finite length. A slow sinusoidal term adds the slight irregularity. The circles show the radius of
+          curvature at four points: wide where the line enters, tight near the focal point.
+        </p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== concepts ===== -->
+  <section id="concepts" class="concepts" aria-labelledby="concepts-title">
+    <h2 id="concepts-title" class="sec-title">Concepts under review.</h2>
+    {families.map((f) => (
+      <div class="family">
+        <h3>{f.title}</h3>
+        <ul class="grid" role="list">
+          {concepts.filter((c) => c.family === f.key).map((c) => (
+            <li class:list={['concept', `v-${c.verdict}`]}>
+              <div class="concept-art">
+                <Mark concept={c.id} size="100%" line={1.2} />
+              </div>
+              <div class="sizes" aria-hidden="true">
+                <Mark concept={c.id} size={48} />
+                <Mark concept={c.id} size={24} />
+                <Mark concept={c.id} size={16} />
+                <span class="inv"><Mark concept={c.id} size={24} /></span>
+              </div>
+              <p class="verdict">{verdictLabel[c.verdict]}</p>
+              <h4>{c.name}</h4>
+              <p class="idea">{c.idea}</p>
+              <p class="note small">{c.note}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <!-- ===== legibility ===== -->
+  <section id="legibility" class="legibility" aria-labelledby="leg-title">
+    <h2 id="leg-title" class="sec-title">Small-size legibility.</h2>
+    <p class="sec-intro">
+      Below 32 px the mark switches to a small optical cut: the line stops earlier and the focal point grows,
+      so the two never merge. The bottom rows show the display cut forced down to the same sizes, for comparison.
+    </p>
+    <div class="leg-rows">
+      {[['light', 'auto'], ['dark', 'auto'], ['light', 'display']].map(([tone, cut]) => (
+        <div class:list={['leg-row', tone]}>
+          <p class="small row-label">{cut === 'auto' ? `Optical cuts, ${tone}` : 'Display cut only'}</p>
+          {sizes.map((s) => (
+            <div class="leg-cell">
+              <Mark size={s} cut={cut as 'auto' | 'display'} line={s <= 24 ? 1.15 : 1.25} />
+              <span class="small">{s}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===== wordmark ===== -->
+  <section id="wordmark" class="wordmarks" aria-labelledby="wm-title">
+    <h2 id="wm-title" class="sec-title">Wordmark.</h2>
+    <p class="sec-intro">Always lowercase. The roman with the mark is the default lockup.</p>
+    <ul class="wm-grid" role="list">
+      <li class="wm light"><Wordmark size="clamp(2.6rem, 5vw, 4.5rem)" /><p class="small">Default lockup. Bodoni Moda, optical size 72.</p></li>
+      <li class="wm dark"><Wordmark size="clamp(2.6rem, 5vw, 4.5rem)" /><p class="small">Default lockup, reversed.</p></li>
+      <li class="wm light"><span class="wm-roman">ennoia</span><p class="small">Wordmark alone, for running text and small spaces.</p></li>
+      <li class="wm light"><span class="wm-italic">ennoia</span><p class="small">Italic. Warmer; reserved for editorial use.</p></li>
+      <li class="wm olive"><span class="wm-sans">ennoia</span><p class="small">Commissioner, light, tracked. For interfaces and captions; rejected as primary because it loses the serif’s voice.</p></li>
+      <li class="wm light"><span class="greek wm-greek" lang="grc">ἔννοια</span><p class="small">Greek, in GFS Didot. Ceremonial use only.</p></li>
+      <li class="wm light stacked">
+        <span class="stack"><Mark size="3.5rem" line={1.3} /><span class="wm-roman">ennoia</span></span>
+        <p class="small">Stacked lockup, for square formats.</p>
+      </li>
+      <li class="wm dark">
+        <span class="wm-roman big">ennoia</span>
+        <p class="small">Display setting. Tight tracking at large sizes only.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===== type ===== -->
+  <section id="type" class="type on-dark" aria-labelledby="type-title">
+    <h2 id="type-title" class="sec-title">Type.</h2>
+    <div class="specimens">
+      <div class="spec">
+        <p class="spec-name small">Bodoni Moda, variable, optical sizes 6 to 96. Display and editorial voice.</p>
+        <p class="s-96">Aa Thought</p>
+        <p class="s-48">How much intelligence can emerge?</p>
+        <p class="s-24">A line that approaches a point it never reaches, set at optical size 24 for reading at length.</p>
+        <p class="s-it">Open question: where does compression begin to cost capability?</p>
+      </div>
+      <div class="spec">
+        <p class="spec-name small">Commissioner, variable, 100 to 900. Text and interface.</p>
+        <p class="c-big">Capability per unit of computation</p>
+        <p class="c-body">
+          Experiments record their hypotheses, configurations, hardware, baselines, measurements and limitations.
+          Unsuccessful experiments are documented alongside successful ones.
+        </p>
+        <p class="c-weights"><span style="font-weight:200">200</span> <span style="font-weight:380">380</span> <span style="font-weight:480">480</span> <span style="font-weight:640">640</span> <span style="font-weight:820">820</span></p>
+      </div>
+      <div class="spec">
+        <p class="spec-name small">GFS Didot. Greek, from the Greek Font Society.</p>
+        <p class="greek g-big" lang="grc">ἔννοια</p>
+        <p class="greek g-row" lang="grc">δόξα λόγος γνῶσις σοφία</p>
+      </div>
+    </div>
+    <ol class="scale" role="list">
+      <li><span class="small">t-6</span><span style="font-size:var(--t-6);font-variation-settings:'opsz' 96">Aa</span></li>
+      <li><span class="small">t-5</span><span style="font-size:var(--t-5);font-variation-settings:'opsz' 96">Aa</span></li>
+      <li><span class="small">t-4</span><span style="font-size:var(--t-4);font-variation-settings:'opsz' 72">Aa</span></li>
+      <li><span class="small">t-3</span><span style="font-size:var(--t-3);font-variation-settings:'opsz' 48">Aa</span></li>
+      <li><span class="small">t-2</span><span style="font-size:var(--t-2);font-variation-settings:'opsz' 28">Aa</span></li>
+      <li><span class="small">t-1</span><span style="font-size:var(--t-1);font-family:var(--sans)">Aa</span></li>
+    </ol>
+  </section>
+
+  <!-- ===== colour ===== -->
+  <section id="colour" class="colour" aria-labelledby="colour-title">
+    <h2 id="colour-title" class="sec-title">Colour.</h2>
+    <p class="sec-intro">Four starting colours from the brief, and four working shades derived from them for text and plates.</p>
+    <ul class="swatches" role="list">
+      {palette.map((p, i) => (
+        <li class="swatch" style={`--c:${p.hex}`}>
+          <span class="chip" class:list={[i >= 4 && 'derived']}></span>
+          <span class="sw-name">{p.name}</span>
+          <span class="small">{p.hex}</span>
+          <span class="small sw-role">{p.role}</span>
+        </li>
+      ))}
+    </ul>
+    <h3 class="sub">Contrast pairs</h3>
+    <ul class="pairs" role="list">
+      {pairs.map(([fg, bg, f, b]) => {
+        const r = ratio(fg, bg);
+        return (
+          <li>
+            <span class="pair-sample" style={`background:${bg};color:${fg}`} aria-hidden="true">Thought</span>
+            <span class="small">{f} on {b}</span>
+            <span class="small pair-grade">{r.toFixed(2)} : 1. {grade(r)}</span>
+          </li>
+        );
+      })}
+    </ul>
+    <h3 class="sub">Proportions</h3>
+    <div class="proportion" role="img" aria-label="Approximate proportion of each colour across the site: mostly parchment and obsidian, with olive and stone in small amounts.">
+      <span style="flex:46;background:#E9E5D9"></span>
+      <span style="flex:34;background:#171815"></span>
+      <span style="flex:12;background:#858B73"></span>
+      <span style="flex:5;background:#A8A79B"></span>
+      <span style="flex:3;background:#545A45"></span>
+    </div>
+    <p class="small prop-note">Parchment and obsidian alternate to set the pace of a page. Olive is a field, used once per page at most, never as a highlight on text.</p>
+  </section>
+
+  <!-- ===== applications ===== -->
+  <section id="applications" class="apps" aria-labelledby="apps-title">
+    <h2 id="apps-title" class="sec-title">Applications.</h2>
+
+    <h3 class="sub">Favicon</h3>
+    <div class="tabs">
+      <div class="tab light-tab">
+        <img src={dataUri(favLight)} width="16" height="16" alt="" />
+        <span>ennoia | The architecture of thought</span>
+      </div>
+      <div class="tab dark-tab">
+        <img src={dataUri(favDark)} width="16" height="16" alt="" />
+        <span>ennoia | The architecture of thought</span>
+      </div>
+      <div class="fav-sizes">
+        {[16, 32, 48].map((s) => <img src={dataUri(favLight)} width={s} height={s} alt={`Favicon at ${s} pixels`} />)}
+        <img src={url('favicon-32.png')} width="32" height="32" alt="Favicon PNG fallback at 32 pixels" />
+      </div>
+    </div>
+
+    <h3 class="sub">App icon</h3>
+    <div class="app-row">
+      {apps.map((a) => (
+        <figure class="app">
+          <img src={dataUri(appIconSvg({ bg: a.bg, fg: a.fg }))} width="120" height="120" alt={`App icon on ${a.name}`} />
+          <img src={dataUri(appIconSvg({ bg: a.bg, fg: a.fg }))} width="60" height="60" alt="" />
+          <img src={dataUri(appIconSvg({ bg: a.bg, fg: a.fg }))} width="40" height="40" alt="" />
+          <figcaption class="small">{a.name}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <h3 class="sub">Light and dark</h3>
+    <div class="cards">
+      <div class="card card-light">
+        <Wordmark size="1.4rem" />
+        <p class="card-line">The architecture of thought.</p>
+        <p class="small">Independent research into intelligence and computational efficiency.</p>
+      </div>
+      <div class="card card-dark on-dark">
+        <Mark size="5rem" line={1.2} />
+        <p class="card-line">How much intelligence can emerge from a given amount of computation?</p>
+        <Wordmark size="1.1rem" mark={false} />
+      </div>
+      <div class="card card-olive">
+        <p class="greek card-greek" lang="grc">ἔννοια</p>
+        <p class="small">a thought; a conception</p>
+      </div>
+    </div>
+
+    <h3 class="sub">Example compositions</h3>
+    <div class="comps">
+      <figure class="comp">
+        <div class="frame frame-a">
+          <Mark size="70%" line={1} class="comp-mark" />
+          <p class="comp-h">The architecture of thought.</p>
+          <span class="comp-btn">Explore our research</span>
+        </div>
+        <figcaption class="small">Hero, opening viewport. Headline against the mark, off centre.</figcaption>
+      </figure>
+      <figure class="comp">
+        <div class="frame frame-b on-dark">
+          <p class="comp-folio">I</p>
+          <p class="comp-q">How much intelligence can emerge from a given amount of computation?</p>
+        </div>
+        <figcaption class="small">Section opener. Oversized question, numeral in the margin.</figcaption>
+      </figure>
+      <figure class="comp">
+        <div class="frame frame-c">
+          <p class="comp-index">a <span>adaptive computation</span><br />b <span>baselines</span><br />c <span>compression</span></p>
+          <div class="comp-entry">
+            <p class="comp-t">Adaptive computation</p>
+            <span class="comp-rule"></span><span class="comp-rule short"></span><span class="comp-rule"></span>
+          </div>
+        </div>
+        <figcaption class="small">Research journal. Book-style index beside long-form entries.</figcaption>
+      </figure>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 2rem var(--gutter);
+    align-items: end;
+    padding: clamp(9rem, 22vh, 13rem) var(--gutter) clamp(3rem, 8vh, 5rem);
+  }
+  .head .display { font-size: clamp(3.2rem, 8vw, 8.4rem); }
+  .toc { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-top: 1.5rem; font-size: 0.92rem; }
+  .toc a { text-decoration: none; border-bottom: var(--line) solid currentColor; }
+  .sec-title { font-size: var(--t-5); font-variation-settings: 'opsz' 96; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+  .sec-intro { max-width: 36em; margin-bottom: 3rem; color: var(--olive-ink); }
+  .on-dark .sec-intro { color: var(--lichen); }
+  .sub { font-size: var(--t-2); font-style: italic; font-variation-settings: 'opsz' 28; margin: 4rem 0 1.5rem; }
+  section { scroll-margin-top: 1rem; }
+
+  /* mark */
+  .mark-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 3rem var(--gutter);
+    padding: 2rem var(--gutter) 6rem;
+  }
+  .mark-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .tile { margin: 0; aspect-ratio: 1; padding: 14%; display: grid; }
+  .tile.light { background: var(--vellum); }
+  .tile.dark { background: var(--obsidian); color: var(--parchment); }
+  .mark-text { align-self: end; }
+  .mark-text h2 { font-size: var(--t-4); font-variation-settings: 'opsz' 72; margin-bottom: 1.5rem; }
+  .construction {
+    grid-column: 1 / -1;
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 2rem var(--gutter);
+    align-items: center;
+    border-top: var(--line) solid var(--obsidian);
+    padding-top: 3rem;
+  }
+  .construction svg { width: 100%; max-width: 34rem; overflow: visible; }
+  .osc { fill: none; stroke: var(--stone); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 3 4; }
+  .rad { stroke: var(--olive); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .tick { fill: var(--olive); }
+  .cons-line { fill: none; stroke: var(--obsidian); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .lim { fill: var(--obsidian); }
+  .formula { font-family: var(--sans); font-weight: 300; font-size: var(--t-3); margin-bottom: 1.25rem; letter-spacing: 0.01em; }
+  .formula i { font-family: var(--serif); font-variation-settings: 'opsz' 48; }
+
+  /* concepts */
+  .concepts { padding: 4rem var(--gutter) 5rem; border-top: var(--line) solid var(--obsidian); margin-inline: var(--gutter); padding-inline: 0; }
+  .family { margin-top: 3.5rem; }
+  .family h3 { font-size: var(--t-2); font-style: italic; font-variation-settings: 'opsz' 28; margin-bottom: 1.5rem; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 3rem 2rem; }
+  .concept-art { aspect-ratio: 1; padding: 12%; background: var(--vellum); display: grid; }
+  .v-primary .concept-art { background: var(--obsidian); color: var(--parchment); }
+  .v-retired .concept-art, .v-superseded .concept-art { background: transparent; outline: var(--line) solid color-mix(in srgb, var(--obsidian) 25%, transparent); outline-offset: -1px; color: color-mix(in srgb, var(--obsidian) 70%, var(--parchment)); }
+  .sizes { display: flex; align-items: flex-end; gap: 0.9rem; margin: 1rem 0 0.75rem; }
+  .inv { background: var(--obsidian); color: var(--parchment); padding: 6px; display: inline-flex; }
+  .verdict { font-size: 0.82rem; font-weight: 540; margin: 0 0 0.2rem; color: var(--olive-ink); }
+  .v-primary .verdict { color: var(--obsidian); }
+  .v-primary .verdict::before { content: '● '; }
+  h4 { font-size: var(--t-2); font-variation-settings: 'opsz' 28; margin-bottom: 0.5rem; }
+  .idea { font-size: 0.95rem; margin-bottom: 0.6rem; }
+  .note { color: var(--olive-ink); }
+
+  /* legibility */
+  .legibility { padding: 5rem var(--gutter); background: var(--vellum); }
+  .leg-rows { display: grid; gap: 0; }
+  .leg-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 1.5rem 2.25rem; padding: 2rem 1.5rem; }
+  .leg-row.dark { background: var(--obsidian); color: var(--parchment); }
+  .leg-row.light { background: var(--parchment); }
+  .leg-row + .leg-row.light { border-top: var(--line) solid var(--stone); }
+  .row-label { width: 100%; margin: 0; color: inherit; opacity: 0.8; }
+  .leg-cell { display: grid; justify-items: center; gap: 0.5rem; }
+
+  /* wordmark */
+  .wordmarks { padding: 6rem var(--gutter); }
+  .wm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.25rem; }
+  .wm { min-height: 15rem; padding: 2rem; display: grid; align-content: space-between; gap: 2rem; }
+  .wm.light { background: var(--vellum); }
+  .wm.dark { background: var(--obsidian); color: var(--parchment); }
+  .wm.olive { background: var(--olive); }
+  .wm p { margin: 0; }
+  .wm-roman, .wm-italic { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 4.5rem); font-variation-settings: 'opsz' 72; letter-spacing: 0.015em; line-height: 1; }
+  .wm-italic { font-style: italic; }
+  .wm-sans { font-family: var(--sans); font-weight: 250; font-size: clamp(2.2rem, 4vw, 3.6rem); letter-spacing: 0.16em; line-height: 1; }
+  .wm-greek { font-size: clamp(2.6rem, 5vw, 4.5rem); line-height: 1; }
+  .stack { display: grid; justify-items: start; gap: 0.75rem; }
+  .big { font-size: clamp(3.6rem, 8vw, 7rem); letter-spacing: -0.03em; font-variation-settings: 'opsz' 96; }
+
+  /* type */
+  .type { padding: 6rem var(--gutter); }
+  .specimens { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; gap: 3rem var(--gutter); }
+  .spec-name { color: var(--lichen); border-top: var(--line) solid var(--stone); padding-top: 0.8rem; margin-bottom: 2rem; }
+  .spec p { max-width: none; }
+  .s-96 { font-family: var(--serif); font-size: clamp(4rem, 9vw, 8rem); font-variation-settings: 'opsz' 96; line-height: 1; margin-bottom: 1rem; }
+  .s-48 { font-family: var(--serif); font-size: var(--t-4); font-variation-settings: 'opsz' 48; line-height: 1.05; }
+  .s-24 { font-family: var(--serif); font-size: var(--t-2); font-variation-settings: 'opsz' 24; line-height: 1.4; max-width: 26em !important; }
+  .s-it { font-family: var(--serif); font-style: italic; font-size: var(--t-2); font-variation-settings: 'opsz' 24; color: var(--lichen); }
+  .c-big { font-size: var(--t-3); font-weight: 300; line-height: 1.15; letter-spacing: -0.01em; }
+  .c-body { color: var(--lichen); }
+  .c-weights { display: flex; gap: 1.25rem; font-size: var(--t-2); }
+  .g-big { font-size: clamp(3.4rem, 7vw, 6.5rem); line-height: 1; margin-bottom: 1rem; }
+  .g-row { font-size: var(--t-2); color: var(--lichen); }
+  .scale { list-style: none; margin: 4rem 0 0; padding: 2rem 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 1rem 2.5rem; border-top: var(--line) solid var(--stone); font-family: var(--serif); }
+  .scale li { display: grid; gap: 0.25rem; line-height: 1; }
+  .scale .small { color: var(--stone); font-family: var(--sans); }
+
+  /* colour */
+  .colour { padding: 6rem var(--gutter); }
+  .swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.25rem; }
+  .swatch { display: grid; gap: 0.2rem; }
+  .chip { display: block; aspect-ratio: 1.5; background: var(--c); margin-bottom: 0.7rem; outline: var(--line) solid color-mix(in srgb, var(--obsidian) 15%, transparent); outline-offset: -1px; }
+  .chip.derived { aspect-ratio: 3; }
+  .sw-name { font-family: var(--serif); font-size: var(--t-2); font-variation-settings: 'opsz' 28; }
+  .sw-role { color: var(--olive-ink); }
+  .pairs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem 0; }
+  .pairs li { display: grid; gap: 0.2rem; align-content: start; }
+  .pair-sample { font-family: var(--serif); font-size: var(--t-3); font-variation-settings: 'opsz' 48; padding: 3rem 1.25rem 1.25rem; margin-bottom: 0.6rem; }
+  .pairs .small { padding-inline: 0.1rem; }
+  .pair-grade { color: var(--olive-ink); }
+  .proportion { display: flex; height: 3.5rem; outline: var(--line) solid color-mix(in srgb, var(--obsidian) 15%, transparent); }
+  .prop-note { margin-top: 1rem; color: var(--olive-ink); }
+
+  /* applications */
+  .apps { padding: 6rem var(--gutter) 8rem; border-top: var(--line) solid var(--obsidian); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; }
+  .tab { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1.1rem; font-size: 0.85rem; min-width: 18rem; border-radius: 10px 10px 0 0; }
+  .light-tab { background: #f7f5ef; color: #171815; }
+  .dark-tab { background: #2b2c28; color: #e9e5d9; }
+  .fav-sizes { display: flex; align-items: flex-end; gap: 1.25rem; padding-left: 1rem; }
+  .app-row { display: flex; flex-wrap: wrap; gap: 2.5rem; }
+  .app { margin: 0; display: grid; grid-template-columns: auto auto auto; align-items: end; gap: 1rem; }
+  .app img { border-radius: 22%; }
+  .app figcaption { grid-column: 1 / -1; color: var(--olive-ink); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .card { aspect-ratio: 1.6; padding: 1.75rem; display: grid; align-content: space-between; }
+  .card-light { background: var(--vellum); }
+  .card-olive { background: var(--olive); align-content: end; }
+  .card-line { font-family: var(--serif); font-size: var(--t-2); font-variation-settings: 'opsz' 28; line-height: 1.2; margin: 0; }
+  .card-dark .card-line { font-size: 1.15rem; max-width: 18em; }
+  .card-dark :global(.mark) { color: var(--olive); }
+  .card-greek { font-size: clamp(2.4rem, 4vw, 3.6rem); margin: 0; line-height: 1; }
+  .card p.small { margin: 0; }
+
+  .comps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .comp { margin: 0; }
+  .comp figcaption { margin-top: 0.75rem; color: var(--olive-ink); }
+  .frame { aspect-ratio: 16 / 10; position: relative; overflow: hidden; padding: 1.25rem; background: var(--parchment); outline: var(--line) solid color-mix(in srgb, var(--obsidian) 20%, transparent); outline-offset: -1px; }
+  .frame-a :global(.comp-mark) { position: absolute; right: -8%; top: -6%; color: var(--obsidian); }
+  .comp-h { position: absolute; left: 1.25rem; bottom: 2.6rem; font-family: var(--serif); font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-variation-settings: 'opsz' 96; line-height: 0.95; max-width: 7em; margin: 0; }
+  .comp-btn { position: absolute; left: 1.25rem; bottom: 1rem; background: var(--obsidian); color: var(--parchment); font-size: 0.55rem; padding: 0.3rem 0.5rem; }
+  .frame-b { background: var(--obsidian); color: var(--parchment); display: grid; grid-template-columns: 1.5rem 1fr; align-content: center; }
+  .comp-folio { font-family: var(--serif); font-style: italic; color: var(--lichen); margin: 0; }
+  .comp-q { font-family: var(--serif); font-variation-settings: 'opsz' 96; font-size: clamp(1.1rem, 2vw, 1.7rem); line-height: 1; margin: 0; }
+  .frame-c { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; }
+  .comp-index { font-family: var(--serif); font-size: 0.6rem; line-height: 1.8; color: var(--olive-ink); margin: 0; }
+  .comp-index span { color: var(--obsidian); font-family: var(--sans); }
+  .comp-entry { border-left: var(--line) solid var(--stone); padding-left: 1rem; display: grid; align-content: start; gap: 0.55rem; }
+  .comp-t { font-family: var(--serif); font-style: italic; font-size: 1.1rem; margin: 0 0 0.5rem; }
+  .comp-rule { height: 1px; background: var(--stone); }
+  .comp-rule.short { width: 60%; }
+
+  @media (max-width: 60rem) {
+    .head, .mark-sec, .construction { grid-template-columns: 1fr; }
+    .specimens { grid-template-columns: 1fr; }
+    .swatches, .pairs { grid-template-columns: repeat(2, 1fr); }
+    .cards, .comps { grid-template-columns: 1fr; }
+  }
+</style>

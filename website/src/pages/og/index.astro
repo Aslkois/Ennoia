@@ -1,0 +1,26 @@
+---
+/* Source for og.png (1200×630). Rendered to an image by scripts/icons.mjs; not linked anywhere. */
+import '@fontsource-variable/bodoni-moda/standard.css';
+import '@fontsource-variable/commissioner';
+import '../../styles/global.css';
+import Mark from '../../components/Mark.astro';
+import Wordmark from '../../components/Wordmark.astro';
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>og</title></head>
+  <body>
+    <div class="og">
+      <Mark size="760px" line={2} class="og-mark" />
+      <Wordmark size="2.2rem" />
+      <p class="og-h">The architecture<br />of thought.</p>
+      <p class="og-s">Independent research into intelligence and computational efficiency.</p>
+    </div>
+  </body>
+</html>
+<style>
+  body { margin: 0; }
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--parchment); padding: 56px 64px; box-sizing: border-box; display: grid; align-content: space-between; }
+  .og :global(.og-mark) { position: absolute; right: -150px; top: -150px; color: var(--obsidian); opacity: 0.9; }
+  .og-h { font-family: var(--serif); font-variation-settings: 'opsz' 96; font-size: 104px; line-height: 0.92; letter-spacing: -0.03em; margin: 0; position: relative; }
+  .og-s { font-family: var(--serif); font-variation-settings: 'opsz' 28; font-size: 28px; margin: 0; position: relative; max-width: 15em; }
+</style>

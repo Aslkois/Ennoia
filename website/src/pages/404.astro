@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { url } from '../lib/url';
+---
+<Base title="Not found">
+  <section class="nf">
+    <Mark concept="noetic-unmarked" size="clamp(10rem, 30vw, 22rem)" line={1} class="nf-mark" />
+    <div>
+      <h1 class="display">This thought did not arrive.</h1>
+      <p class="lede">The page you asked for does not exist, or has moved.</p>
+      <a class="action" href={url()}><Mark size="1.35em" line={1.4} cut="small" />Return to the start</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 100svh; display: grid; grid-template-columns: auto 1fr; gap: var(--gutter); align-items: center; padding: 8rem var(--gutter) 4rem; }
+  .nf :global(.nf-mark) { color: var(--olive); }
+  .display { font-size: var(--t-5); margin-bottom: 1.5rem; }
+  .lede { margin-bottom: 2rem; }
+  @media (max-width: 52rem) { .nf { grid-template-columns: 1fr; } }
+</style>
