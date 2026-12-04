@@ -1,148 +1,182 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
+import Article from '../layouts/Article.astro';
+import Mark from '../components/Mark.astro';
+import Icon from '../components/Icon.astro';
 import { url, REPO, LICENSE_URL } from '../lib/url';
+
+const toc = [
+  { id: 'project', text: 'The project' },
+  { id: 'why', text: 'Why efficiency' },
+  { id: 'method', text: 'How the work is done' },
+  { id: 'license', text: 'License' },
+  { id: 'brand', text: 'Brand assets' },
+];
+
+const assets = [
+  { label: 'Mark, violet', note: 'For light backgrounds', file: 'brand/ennoia-mark-violet.svg', type: 'SVG' },
+  { label: 'Mark, light violet', note: 'For dark backgrounds', file: 'brand/ennoia-mark-light.svg', type: 'SVG' },
+  { label: 'Mark, current color', note: 'Takes the color of its context', file: 'brand/ennoia-mark.svg', type: 'SVG' },
+  { label: 'App icon', note: '512 × 512', file: 'icon-512.png', type: 'PNG' },
+];
 ---
-<Base
+<Article
   title="About"
-  description="Ennoia is an independent AI research project studying model capability relative to computational cost, and a planned open-source model family."
+  heading="About Ennoia"
+  description="Ennoia is an independent AI research project studying model capability relative to computational cost, and a planned family of open-source language models."
+  {toc}
 >
-  <PageHeader
-    title="About Ennoia"
-    lead="An independent research project into model architecture and computational efficiency, and a planned family of open-source language models."
-  />
+  <div class="prose">
+    <h2 id="project">The project</h2>
+    <p>
+      Ennoia is an independent research project into model architecture and computational efficiency, and a planned
+      family of open-source language models. It asks how much capability a language model can reach for the computation
+      needed to train and run it.
+    </p>
+    <p>
+      The models come second. The first step is understanding where computation goes and what it buys. Foundational
+      research is kept in a separate repository, and Ennoia will implement the findings that hold up under testing.
+    </p>
 
-  <div class="container layout">
-    <div class="prose">
-      <h2>What the project investigates</h2>
-      <p>
-        Ennoia asks how much capability a language model can reach relative to the computation needed to train
-        and run it. It looks at whether better architectures, training methods and inference techniques can make
-        capable models practical on smaller computing systems.
-      </p>
-      <p>
-        The model family is the second step. The first is understanding where computation goes and what it buys.
-        Foundational research is kept in a separate repository, and Ennoia will implement the findings that hold
-        up under testing.
-      </p>
+    <h2 id="why">Why efficiency</h2>
+    <p>
+      The cost of training and running a model decides who can build with it and where it can run. When progress depends
+      on industrial-scale infrastructure, few people can study or use it. Lower training cost, lower inference cost and
+      smaller memory requirements widen that circle.
+    </p>
 
-      <h2>Why computational efficiency matters</h2>
-      <p>
-        The cost of training and running a model decides who can build with it and where it can run. When
-        progress depends only on industrial-scale infrastructure, few people can study or use it. Lower training
-        cost, lower inference cost and smaller memory requirements widen that circle.
-      </p>
+    <h2 id="method">How the work is done</h2>
+    <ul>
+      <li>
+        Experiments record their hypotheses, configurations, hardware, baselines, measurements and limitations. Failed
+        experiments are written up alongside successful ones.
+      </li>
+      <li>Efficiency is judged against quality, cost, memory, latency and throughput together, never parameter count alone.</li>
+      <li>Architectural decisions follow reproducible experiments rather than predetermined scaling targets.</li>
+    </ul>
+    <p>Progress is public in the <a href={REPO}>GitHub repository</a>.</p>
 
-      <h2>How the work is done</h2>
-      <ul>
-        <li>
-          Experiments record their hypotheses, configurations, hardware, baselines, measurements and limitations.
-          Failed experiments are written up alongside successful ones.
-        </li>
-        <li>
-          Efficiency is judged against quality, cost, memory, latency and throughput together, never against
-          parameter count alone.
-        </li>
-        <li>
-          Architectural decisions follow reproducible experiments rather than predetermined scaling targets.
-        </li>
-        <li>
-          The repository's original software is licensed under the GNU Affero General Public License v3.0, so work
-          built on it stays open. Model weights and datasets may be released under separate terms.
-        </li>
-      </ul>
+    <h2 id="license">License</h2>
+    <p>
+      The repository's original software is licensed under the
+      <a href={LICENSE_URL}>GNU Affero General Public License v3.0</a>, so work built on it stays open. Model weights,
+      datasets and third-party components may be released under separate terms.
+    </p>
 
-      <h2>The name</h2>
-      <p>
-        Ennoia is Ancient Greek for a thought or a notion. The model names follow the same source: Doxa, Logos,
-        Gnosis and Sophia.
-      </p>
-
-      <h2>Current status</h2>
-      <p>
-        Ennoia is in its foundational research phase. No trained models, weights or benchmark results have been
-        released. See <a href={url('research/')}>Research</a> for the directions being studied and
-        <a href={url('models/')}>Models</a> for the planned family.
-      </p>
-    </div>
-
-    <aside class="side" aria-label="Project details">
-      <dl class="facts">
-        <div>
-          <dt>Stage</dt>
-          <dd>Foundational research</dd>
-        </div>
-        <div>
-          <dt>Models</dt>
-          <dd>Planned, not released</dd>
-        </div>
-        <div>
-          <dt>Software license</dt>
-          <dd><a href={LICENSE_URL}>GNU AGPL v3.0</a></dd>
-        </div>
-        <div>
-          <dt>Source</dt>
-          <dd><a href={REPO}>github.com/Aslkois/Ennoia</a></dd>
-        </div>
-      </dl>
-    </aside>
+    <h2 id="brand">Brand assets</h2>
+    <p>
+      Use the mark as supplied: one color, deep violet on light backgrounds and light violet on dark ones, with clear
+      space of at least a quarter of its width. Do not redraw, rotate or recolor it.
+    </p>
   </div>
-</Base>
+
+  <div class="brand">
+    <div class="tiles" aria-hidden="true">
+      <div class="tile light"><Mark size="4.5rem" /><span>ennoia</span></div>
+      <div class="tile dark"><Mark size="4.5rem" /><span>ennoia</span></div>
+    </div>
+    <ul class="downloads">
+      {assets.map((a) => (
+        <li>
+          <a href={url(a.file)} download>
+            <span class="dl-text">
+              <span class="dl-label">{a.label}</span>
+              <span class="dl-note">{a.note}</span>
+            </span>
+            <span class="dl-type">{a.type}</span>
+            <Icon name="download" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Article>
 
 <style>
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-    gap: var(--s-7) clamp(3rem, 2rem + 4vw, 6rem);
-    align-items: start;
-    padding-block: var(--s-7) var(--section);
-  }
-  .prose > h2:first-child {
+  .prose h2:first-child {
     margin-top: 0;
   }
-  .prose p,
-  .prose li {
-    color: var(--ink-muted);
+  .brand {
+    max-width: 40em;
+    margin-top: var(--s-5);
   }
-  .prose li::marker {
-    color: var(--violet);
-  }
-  .side {
-    position: sticky;
-    top: calc(var(--nav-h) + 2rem);
-  }
-  .facts {
-    margin: 0;
-    padding: var(--s-2) var(--s-5);
-    border: 1px solid var(--line);
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border);
     border-radius: var(--r-md);
-    background: #fff;
+    overflow: hidden;
   }
-  .facts div {
-    padding-block: var(--s-4);
-  }
-  .facts div + div {
-    border-top: 1px solid var(--line);
-  }
-  dt {
-    font-size: var(--fs-small);
+  .tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15em;
+    padding: var(--s-7) var(--s-4);
+    font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
     font-weight: 600;
-    color: var(--ink-muted);
-    margin-bottom: 0.15rem;
+    letter-spacing: -0.035em;
   }
-  dd {
-    margin: 0;
-    font-weight: 500;
-    overflow-wrap: anywhere;
+  .tile :global(.mark) {
+    width: 1.75em;
+    height: 1.75em;
   }
-  @media (max-width: 59.99rem) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .side {
-      position: static;
-      order: -1;
-      max-width: 32rem;
-    }
+  .tile span {
+    padding-bottom: 0.1em;
+  }
+  /* fixed specimens: the asset on each surface, whatever the current appearance */
+  .tile.light {
+    background: #fafafa;
+    color: #202020;
+  }
+  .tile.light :global(.mark) {
+    color: #65508b;
+  }
+  .tile.dark {
+    background: #101010;
+    color: #eeeeee;
+  }
+  .tile.dark :global(.mark) {
+    color: #a994cc;
+  }
+  .tile.light + .tile.dark {
+    border-left: 1px solid var(--border);
+  }
+  .downloads {
+    margin-top: var(--s-4);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .downloads a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 3.5rem;
+    padding: var(--s-2) var(--s-2);
+    border-bottom: 1px solid var(--border);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .downloads a:hover {
+    background: var(--surface);
+  }
+  .downloads a:focus-visible {
+    outline-offset: -2px;
+  }
+  .dl-text {
+    flex: 1;
+    display: grid;
+  }
+  .dl-label {
+    font-weight: 550;
+  }
+  .dl-note,
+  .dl-type {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .downloads :global(.icon) {
+    color: var(--brand);
   }
 </style>

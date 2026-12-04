@@ -1,0 +1,16 @@
+---
+import { Code } from 'astro:components';
+import { codeThemes } from '../lib/code-themes';
+
+interface Props {
+  code: string;
+  lang: string;
+  /** File name shown above the code, when the code is a file. */
+  name?: string;
+}
+const { code, lang, name } = Astro.props;
+---
+<div class="code">
+  {name && <div class="code-name">{name}</div>}
+  <Code code={code} lang={lang as any} themes={codeThemes} defaultColor={false} />
+</div>

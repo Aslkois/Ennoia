@@ -1,9 +1,11 @@
 ---
-import '@fontsource-variable/ibm-plex-sans/wght.css';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
 import '../styles/global.css';
+import ThemeScript from '../components/ThemeScript.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { url } from '../lib/url';
+import fontLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -12,7 +14,7 @@ interface Props {
   bare?: boolean;
 }
 const { title, description, bare = false } = Astro.props;
-const fullTitle = title ? `${title} | ennoia` : 'ennoia: intelligence with less computation';
+const fullTitle = title ? `${title} | Ennoia` : 'Ennoia: intelligence with less computation';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(url('og.png'), Astro.site);
 ---
@@ -21,17 +23,20 @@ const ogImage = new URL(url('og.png'), Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#faf9f7" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafafa" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={url('favicon-32.png')} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <link rel="manifest" href={url('site.webmanifest')} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ennoia" />
+    <meta property="og:site_name" content="Ennoia" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -45,7 +50,7 @@ const ogImage = new URL(url('og.png'), Astro.site);
   <body>
     {!bare && <a class="skip" href="#main">Skip to content</a>}
     {!bare && <Nav />}
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     {!bare && <Footer />}
@@ -55,18 +60,21 @@ const ogImage = new URL(url('og.png'), Astro.site);
 <style>
   .skip {
     position: absolute;
-    left: var(--s-4);
+    left: var(--gutter);
     top: -4rem;
     z-index: 100;
     padding: 0.7rem 1rem;
-    background: var(--violet);
-    color: var(--on-dark);
-    font-weight: 600;
     border-radius: var(--r-sm);
+    background: var(--brand-fill);
+    color: var(--on-brand);
+    font-weight: 550;
     text-decoration: none;
   }
   .skip:focus {
     top: var(--s-3);
-    color: var(--on-dark);
+    color: var(--on-brand);
+  }
+  main:focus {
+    outline: none;
   }
 </style>

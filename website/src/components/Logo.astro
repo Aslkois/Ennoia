@@ -1,37 +1,37 @@
 ---
 import Mark from './Mark.astro';
 import { url } from '../lib/url';
-
 interface Props {
-  /** Render as a link to the home page. */
-  link?: boolean;
-  class?: string;
+  /** Wordmark size. The mark scales with it. */
+  size?: string;
 }
-const { link = true, class: className } = Astro.props;
-const Tag = link ? 'a' : 'span';
+const { size = '1.375rem' } = Astro.props;
 ---
-<Tag class:list={['logo', className]} href={link ? url() : undefined} aria-label={link ? 'ennoia, home' : undefined}>
-  <Mark size="2.6rem" />
-  <span class="wordmark" aria-hidden={link ? 'true' : undefined}>ennoia</span>
-</Tag>
+<a class="logo" href={url()} style={`--size:${size}`}>
+  <Mark size="2em" />
+  <span class="word">ennoia</span>
+  <span class="sr-only">home</span>
+</a>
 <style>
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    color: var(--ink);
-    text-decoration: none;
+    gap: 0.12em;
     min-height: 2.75rem;
+    margin-left: -0.38em;
+    padding-right: 0.25em;
+    border-radius: var(--r-sm);
+    font-size: var(--size);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--text);
+    text-decoration: none;
   }
   .logo:hover {
-    color: var(--ink);
+    color: var(--text);
   }
-  .wordmark {
-    font-size: 1.5rem;
-    font-weight: 560;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    /* optical alignment with the mark's center */
-    padding-bottom: 0.12em;
+  .word {
+    padding-bottom: 0.1em;
   }
 </style>
