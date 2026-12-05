@@ -58,13 +58,17 @@ export const directions = [
   },
 ] as const;
 
-/** The planned tiers exactly as published in the repository README. */
-export const family = [
-  { name: 'Doxa', tier: 'Lightweight', meaning: 'belief', level: 1 },
-  { name: 'Logos', tier: 'Balanced', meaning: 'reason', level: 2 },
-  { name: 'Gnosis', tier: 'High-capability', meaning: 'knowledge', level: 3 },
-  { name: 'Sophia', tier: 'Flagship', meaning: 'wisdom', level: 4 },
-] as const;
+/**
+ * Released models, newest first. Empty until a model is ready to announce.
+ * Names follow the convention in the repository README: Ennoia-[parameter
+ * count], with a suffix such as -Base or -Instruct where a variant exists.
+ */
+export interface ModelRelease {
+  name: string;
+  /** One sentence on what the release is. */
+  summary: string;
+}
+export const models: readonly ModelRelease[] = [];
 
 /** The record every experiment is written up against, successful or not. */
 export const record = [
@@ -94,6 +98,6 @@ export const notes = [
     slug: 'memory-estimates',
     title: 'Estimating the memory a model needs',
     summary:
-      'The arithmetic behind the memory figures on the home page: bytes per parameter for each numerical format, the optimizer state of mixed-precision training, and what the estimate leaves out.',
+      'How much memory a model needs: bytes per parameter for each numerical format, the optimizer state of mixed-precision training, and what the estimate leaves out.',
   },
 ] as const;

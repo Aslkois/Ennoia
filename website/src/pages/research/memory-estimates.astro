@@ -46,7 +46,7 @@ print(weight_bytes(7e9, "bf16") / GB)   # 14.0
 print(training_bytes(7e9) / GB)         # 112.0
 print(fits_in(training_bytes(7e9)))     # 2 x 80 GB`;
 ---
-<Article title={note.title} description={note.summary} lead="The memory figures on the home page come from a few multiplications. This note lists them, and what they leave out." research {toc}>
+<Article title={note.title} description={note.summary} lead="Estimating the memory a model needs takes a few multiplications. This note lists them, and what they leave out." research {toc}>
   <p slot="before-title" class="crumb"><a href={url('research/')}>Research</a> / Notes</p>
 
   <div class="prose">
@@ -133,8 +133,8 @@ print(fits_in(training_bytes(7e9)))     # 2 x 80 GB`;
     <h2 id="units">Units</h2>
     <p>
       Memory is shown in decimal gigabytes (1 GB = 10<sup>9</sup> bytes). Device memory is sold in binary units: a
-      "24 GB" device holds 24 × 2<sup>30</sup> bytes, about 25.8 decimal gigabytes. The "fits in" column compares against
-      those binary capacities, for devices of {devices.slice(0, -1).join(', ')} and {devices[devices.length - 1]} GB.
+      "24 GB" device holds 24 × 2<sup>30</sup> bytes, about 25.8 decimal gigabytes. The <code>fits_in</code> function below compares
+      against those binary capacities, for devices of {devices.slice(0, -1).join(', ')} and {devices[devices.length - 1]} GB.
     </p>
 
     <h2 id="code">The calculation in code</h2>

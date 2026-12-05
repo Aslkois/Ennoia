@@ -1,25 +1,36 @@
 # Ennoia
 
-Ennoia is an independent family of language models under development, focused on maximizing model capability relative to computational cost.
+Ennoia is an independent AI research project developing an open-source model family, focused on maximizing model capability relative to computational cost.
 
 The project investigates whether more efficient architectures, training methods, and inference mechanisms can make capable AI accessible on smaller computing systems.
 
-## Model family
+## Models
 
-| Model | Tier | Meaning |
-| --- | --- | --- |
-| Ennoia Doxa | Lightweight | Belief |
-| Ennoia Logos | Balanced | Reason |
-| Ennoia Gnosis | High-capability | Knowledge |
-| Ennoia Sophia | Flagship | Wisdom |
+The initial objective is to develop the most capable and computationally efficient model achievable with the research and resources available. Model size will be determined by research findings, architectural requirements, and available computation, not by predetermined capability tiers.
 
-The names derive from Greek philosophical terminology. Each variant represents a different target balance of capability and computational requirements.
+### Naming
 
-Parameter counts, architectural specifications, hardware requirements, and release dates have not been established.
+Models are named by parameter count:
+
+```
+Ennoia-[Parameter Count]
+```
+
+For example, `Ennoia-7B`. This example illustrates the format only; it is not a planned model, a confirmed specification, or a development target.
+
+- Variants of a model may take a descriptive suffix where applicable, such as `Ennoia-7B-Base` and `Ennoia-7B-Instruct`.
+- Generation numbers are introduced only once a meaningful subsequent generation exists, for example `Ennoia2-7B`, `Ennoia2.5-7B`, `Ennoia3-7B`. A whole generation number represents a substantial improvement in architecture, training methodology, efficiency, or capability; a decimal version represents an intermediate improvement.
+- An increase in parameter count alone does not constitute a new generation.
+
+Parameter count is a technical specification, not a measure of intelligence or a guaranteed indicator of capability. Additional sizes, specialized variants, and named capability tiers may be introduced when research findings and practical requirements justify them.
+
+All models share the Ennoia identity: the Noetic Spiral, the lowercase `ennoia` wordmark, and deep violet `#65508B`. Models are distinguished by their names and published technical specifications, not by individual logos.
+
+Earlier drafts of this README proposed four named tiers (Ennoia Doxa, Logos, Gnosis, and Sophia). That naming has been superseded by the convention above.
 
 ## Development
 
-This repository is intended to contain the source code for the Ennoia model family, including:
+This repository is intended to contain the source code for Ennoia models, including:
 
 - Model architectures and shared components
 - Tokenization and data processing

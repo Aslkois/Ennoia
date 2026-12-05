@@ -1,45 +1,65 @@
 ---
 import Article from '../layouts/Article.astro';
-import TierScale from '../components/TierScale.astro';
 import Icon from '../components/Icon.astro';
-import { family, releaseFields } from '../lib/content';
-import { REPO } from '../lib/url';
+import { models, releaseFields } from '../lib/content';
+import { url, REPO } from '../lib/url';
 
 const toc = [
-  { id: 'family', text: 'The family' },
+  { id: 'status', text: models.length ? 'Releases' : 'Status' },
+  { id: 'naming', text: 'Naming' },
   { id: 'releases', text: 'What each release includes' },
-  { id: 'names', text: 'Names' },
 ];
 ---
 <Article
   title="Models"
-  description="The planned Ennoia model family: Doxa, Logos, Gnosis and Sophia. No model has been released, and no specifications or release dates have been set."
-  lead="Four planned language models, each aimed at a different balance of capability and computational cost."
+  description="Ennoia is developing an open-source model family. No model has been released yet; this page lists releases as they are published."
+  lead="Ennoia is developing an open-source model family. Models are released when the research supports them."
   {toc}
 >
-  <section aria-labelledby="family">
-    <h2 id="family" class="sr-only">The family</h2>
-    <ul class="models">
-      {family.map((m) => (
-        <li id={m.name.toLowerCase()}>
-          <TierScale level={m.level} />
-          <div class="model-name">
-            <h3>Ennoia {m.name}</h3>
-            <p class="muted">{m.tier}</p>
-          </div>
-          <p class="status">In research</p>
-        </li>
-      ))}
-    </ul>
-    <p class="hint muted">
-      Ordered from the lightest model to the flagship. The order describes intended scale, not measured capability.
-      Parameter counts, architectures, hardware requirements and release dates have not been set.
+  <section aria-labelledby="status">
+    {models.length === 0 ? (
+      <>
+        <h2 id="status">Status</h2>
+        <p class="status-line">
+          No model has been released. Work is in the <a href={url('research/')}>research phase</a>, and the size of the
+          first model will be decided by what that research finds and the computation available.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2 id="status">Releases</h2>
+        <ul class="releases">
+          {models.map((m) => (
+            <li id={m.name.toLowerCase()}>
+              <h3>{m.name}</h3>
+              <p class="muted">{m.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+
+  <section class="block prose" aria-labelledby="naming">
+    <h2 id="naming">Naming</h2>
+    <p>
+      Models are named by parameter count: <code>Ennoia-[parameter count]</code>. <span class="name">Ennoia-7B</span> would be a model with about
+      seven billion parameters. The example shows the format only; it is not a planned model.
+    </p>
+    <p>
+      Variants of one model take a descriptive suffix, such as <span class="name">Ennoia-7B-Base</span> and <span class="name">Ennoia-7B-Instruct</span>. A generation number
+      is added only when a later generation exists: <span class="name">Ennoia2-7B</span> for a substantial change in architecture, training method,
+      efficiency or capability, <span class="name">Ennoia2.5-7B</span> for an intermediate one. A larger parameter count alone is not a new
+      generation.
+    </p>
+    <p>
+      Parameter count is a technical specification, not a measure of capability. Every model shares the Ennoia mark;
+      models are told apart by their names and published specifications.
     </p>
   </section>
 
   <section class="block" aria-labelledby="releases">
     <h2 id="releases">What each release includes</h2>
-    <p class="muted intro">Each model gets its own page here when it is released, with the same sections.</p>
     <dl class="fields">
       {releaseFields.map((f) => (
         <div>
@@ -52,71 +72,39 @@ const toc = [
       <a class="btn btn-secondary" href={REPO}><Icon name="github" />Watch the repository</a>
     </div>
   </section>
-
-  <section class="block" aria-labelledby="names">
-    <h2 id="names">Names</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th scope="col">Model</th><th scope="col">Tier</th><th scope="col">Greek term</th></tr>
-        </thead>
-        <tbody>
-          {family.map((m) => (
-            <tr>
-              <th scope="row">Ennoia {m.name}</th>
-              <td>{m.tier}</td>
-              <td><span lang="grc-Latn">{m.name.toLowerCase()}</span>, {m.meaning}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
 </Article>
 
 <style>
-  .models {
-    display: grid;
-    margin-top: calc(-1 * var(--s-4));
+  h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  }
+  .name {
+    white-space: nowrap;
+  }
+  .status-line {
+    margin-top: var(--s-3);
+    max-width: 38em;
+  }
+  .releases {
+    margin-top: var(--s-4);
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--border);
   }
-  .models li {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr auto;
-    align-items: center;
-    gap: var(--s-4);
+  .releases li {
     padding: var(--s-4) 0;
     border-bottom: 1px solid var(--border);
     scroll-margin-top: calc(var(--nav-h) + var(--s-5));
   }
-  .model-name h3 {
-    font-size: 1.125rem;
-  }
-  .model-name p {
-    font-size: 0.9375rem;
-  }
-  .status {
-    color: var(--text-2);
-    font-size: var(--fs-small);
-  }
-  .hint {
-    margin-top: var(--s-4);
-    font-size: 0.9375rem;
-    max-width: 40em;
-  }
   .block {
     margin-top: var(--s-8);
   }
-  .block h2 {
-    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
-  }
-  .intro {
-    margin-top: var(--s-3);
+  .prose h2 {
+    margin-top: 0;
   }
   .fields {
     display: grid;
-    margin-top: var(--s-5);
+    margin-top: var(--s-4);
     border-top: 1px solid var(--border);
   }
   .fields div {
@@ -139,8 +127,5 @@ const toc = [
   }
   .actions {
     margin-top: var(--s-5);
-  }
-  .table-wrap {
-    margin-top: var(--s-4);
   }
 </style>

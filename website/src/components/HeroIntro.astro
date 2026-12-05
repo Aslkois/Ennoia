@@ -5,9 +5,11 @@
  * The canonical mark is traced along its own path and the focal point set
  * last. A hairline frame appears around it and grows into the hero section:
  * the frame is the hero's own clip, so the hero is revealed by it rather than
- * covered and swapped. The mark then travels into the memory demonstration,
- * which opens from where it lands, while the headline, lead and actions settle
- * in. Only transform, opacity and clip-path change, so nothing reflows.
+ * covered and swapped. The mark then travels to the tessellation's resting
+ * focal point; the field opens from there and the tessellation, held on its
+ * coarse grid until then, starts subdividing from that point. Meanwhile the
+ * headline, lead and actions settle in. Only transform, opacity and
+ * clip-path change, so nothing reflows.
  *
  * IntroGate.astro decides before first paint whether this plays (it adds
  * `intro` to <html>). Any scroll, key or pointer input finishes it at once.
@@ -31,9 +33,9 @@ import Mark from './Mark.astro';
     var mark = layer && layer.querySelector('.hero-intro-mark');
     var path = mark && mark.querySelector('path');
     var dot = mark && mark.querySelector('circle');
-    var demo = hero && hero.querySelector('[data-demo]');
+    var art = hero && hero.querySelector('[data-tess]');
     var copy = hero ? [].slice.call(hero.querySelectorAll('.hero-copy > *')) : [];
-    if (!hero || !frame || !path || !dot || !demo || window.scrollY > 0) {
+    if (!hero || !frame || !path || !dot || !art || window.scrollY > 0) {
       root.classList.remove('intro');
       return;
     }
@@ -76,6 +78,17 @@ import Mark from './Mark.astro';
     var start = null;
     var raf = 0;
     var done = false;
+    var handed = false;
+
+    // Releases the tessellation (Tessellation.astro holds it on its coarse
+    // grid while the introduction runs), optionally from a focal point given
+    // as fractions of the field.
+    function handoff(point) {
+      if (handed) return;
+      handed = true;
+      root.dataset.introHandoff = '';
+      window.dispatchEvent(new CustomEvent('ennoia:intro-handoff', { detail: point || null }));
+    }
     var stops = ['wheel', 'touchstart', 'keydown', 'pointerdown', 'scroll'];
     var opts = { passive: true, capture: true };
 
@@ -88,8 +101,9 @@ import Mark from './Mark.astro';
       });
       root.classList.remove('intro', 'intro-running', 'intro-reveal');
       hero.style.removeProperty('clip-path');
-      demo.style.removeProperty('clip-path');
-      demo.style.removeProperty('opacity');
+      art.style.removeProperty('clip-path');
+      art.style.removeProperty('opacity');
+      handoff(null);
       copy.forEach(function (el) {
         el.style.removeProperty('opacity');
         el.style.removeProperty('transform');
@@ -143,13 +157,14 @@ import Mark from './Mark.astro';
         hero.style.removeProperty('clip-path');
       }
 
-      // 5. The mark travels into the demonstration, which opens from where it
-      // lands (the panel's center, or its visible part on narrow screens).
-      var d = demo.getBoundingClientRect();
+      // 5. The mark travels to the tessellation's resting focal point (kept
+      // inside the visible part of the field on short screens), which opens
+      // from where it lands.
+      var d = art.getBoundingClientRect();
       var dl = d.left - r.left;
       var dt = d.top - r.top;
-      var px = dl + d.width / 2;
-      var py = clamp(dt + d.height / 2, Math.max(dt, visTop) + size / 2, Math.min(dt + d.height, visBottom) - size / 2);
+      var px = clamp(dl + d.width * (Number(art.dataset.fx) || 0.5), dl + size / 2, dl + d.width - size / 2);
+      var py = clamp(dt + d.height * (Number(art.dataset.fy) || 0.5), Math.max(dt, visTop) + size / 2, Math.min(dt + d.height, visBottom) - size / 2);
       var k = move(at(t, 820, 1180));
       var mx = mix(cx, px, k);
       var my = mix(cy, py, k);
@@ -160,13 +175,14 @@ import Mark from './Mark.astro';
       var seed = size * 0.55; // the mark's box as it arrives
       var lx = clamp(px - dl, seed / 2, d.width - seed / 2);
       var ly = clamp(py - dt, seed / 2, d.height - seed / 2);
-      demo.style.clipPath =
+      art.style.clipPath =
         'inset(' +
         mix(ly - seed / 2, 0, open) + 'px ' +
         mix(d.width - lx - seed / 2, 0, open) + 'px ' +
         mix(d.height - ly - seed / 2, 0, open) + 'px ' +
-        mix(lx - seed / 2, 0, open) + 'px round 10px)';
-      demo.style.opacity = String(settle(at(t, 1060, 1160)));
+        mix(lx - seed / 2, 0, open) + 'px)';
+      art.style.opacity = String(settle(at(t, 1060, 1160)));
+      if (t >= 1060) handoff({ x: lx / d.width, y: ly / d.height });
 
       // 6. Headline, lead and actions, in reading order; then the navigation
       // and the rest of the page.
@@ -227,7 +243,7 @@ import Mark from './Mark.astro';
 
   /* Hidden from first paint until the introduction reveals them. */
   html.intro .hero-copy > *,
-  html.intro .hero [data-demo],
+  html.intro .hero [data-tess],
   html.intro :is(body > header, body > footer, main > :not(.hero)) {
     opacity: 0;
   }

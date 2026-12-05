@@ -1,47 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import MemoryDemo from '../components/MemoryDemo.astro';
-import CodeBlock from '../components/CodeBlock.astro';
-import TierScale from '../components/TierScale.astro';
+import Tessellation from '../components/Tessellation.astro';
 import IntroGate from '../components/IntroGate.astro';
 import HeroIntro from '../components/HeroIntro.astro';
-import { directions, family, record } from '../lib/content';
+import { directions, record, models } from '../lib/content';
 import { url, REPO } from '../lib/url';
-
-const pad = Math.max(...record.map(([k]) => k.length)) + 2;
-const recordYaml = record.map(([k, v]) => `${(k + ':').padEnd(pad)}${v}`).join('\n');
 ---
-<Base description="Ennoia is an independent research project and a planned family of open-source language models, studying how much capability a model can reach for the computation it takes to train and run.">
+<Base description="Ennoia is an independent AI research project developing an open-source model family, studying how much capability a model can reach for the computation it takes to train and run.">
   <IntroGate slot="head" />
   <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero-grid">
+    <div class="container hero-inner">
       <div class="hero-copy">
         <h1 id="hero-title">Intelligence with less computation.</h1>
-        <p class="lead">
-          Ennoia is an independent research project and a planned family of open-source language models. It studies
-          how much capability a model can reach for the compute and memory it takes to train and run.
-        </p>
+        <p class="lead">Independent research into more efficient AI architectures.</p>
         <div class="actions">
           <a class="btn btn-primary" href={url('research/')}>Read the research</a>
           <a class="btn btn-secondary" href={REPO}><Icon name="github" />View on GitHub</a>
         </div>
       </div>
-      <MemoryDemo />
     </div>
+    <Tessellation class="hero-art" />
     <HeroIntro />
   </section>
 
   <section class="section rule" aria-labelledby="research-title">
-    <div class="container">
-      <div class="section-head">
+    <div class="container index">
+      <div class="index-head">
         <h2 id="research-title">Research directions</h2>
         <a class="more" href={url('research/')}>All research</a>
       </div>
-      <ul class="cells directions">
+      <ul class="dirs">
         {directions.map((d) => (
           <li>
-            <a class="cell-link" href={url(`research/#${d.id}`)}>
+            <a href={url(`research/#${d.id}`)}>
               <h3>{d.title}</h3>
               <p>{d.summary}</p>
             </a>
@@ -51,99 +43,94 @@ const recordYaml = record.map(([k, v]) => `${(k + ':').padEnd(pad)}${v}`).join('
     </div>
   </section>
 
-  <section class="section rule" aria-labelledby="record-title">
-    <div class="container split">
-      <div class="split-copy">
-        <h2 id="record-title">Every experiment gets the same record</h2>
-        <p class="lead">
-          Successful or not, each experiment is written up with what it takes to repeat it. Efficiency is judged
-          against quality, cost, memory, latency and throughput together, never parameter count alone.
-        </p>
+  <section class="record" aria-labelledby="record-title">
+    <div class="container record-inner">
+      <div class="record-head">
+        <h2 id="record-title">One record for every experiment</h2>
+        <p>Successful or not, each one is written up with what it takes to repeat it.</p>
         <a class="more" href={url('research/#reporting')}>How results are reported</a>
       </div>
-      <CodeBlock name="experiment.yaml" lang="yaml" code={recordYaml} />
-    </div>
-  </section>
-
-  <section class="section rule" aria-labelledby="family-title">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <h2 id="family-title">The model family</h2>
-          <p class="lead">Four planned models, each aimed at a different balance of capability and computational cost.</p>
-        </div>
-        <a class="more" href={url('models/')}>Model details</a>
-      </div>
-      <ul class="cells family">
-        {family.map((m) => (
-          <li>
-            <a class="cell-link" href={url(`models/#${m.name.toLowerCase()}`)}>
-              <TierScale level={m.level} />
-              <h3>Ennoia {m.name}</h3>
-              <p>{m.tier}</p>
-            </a>
-          </li>
+      <dl class="fields">
+        {record.map(([k, v]) => (
+          <div>
+            <dt>{k[0].toUpperCase() + k.slice(1)}</dt>
+            <dd>{v}</dd>
+          </div>
         ))}
-      </ul>
-      <p class="family-status">
-        In research. Specifications, weights and evaluations will be published with each model.
-      </p>
+      </dl>
     </div>
   </section>
 
-  <section class="closing rule" aria-labelledby="closing-title">
-    <div class="container closing-inner">
-      <div>
-        <h2 id="closing-title">Follow the work on GitHub</h2>
-        <p class="muted">Plans, code and licensing are in the public repository.</p>
+  <section class="section status" aria-labelledby="models-title">
+    <div class="container status-inner">
+      <h2 id="models-title">Models</h2>
+      <div class="status-body">
+        {models.length === 0 ? (
+          <p>
+            No Ennoia model has been released yet. Each release will come with its weights, evaluations and the
+            research behind it.
+          </p>
+        ) : (
+          <p>
+            Latest release:{' '}
+            <a href={url(`models/#${models[0].name.toLowerCase()}`)}>{models[0].name}</a>.
+          </p>
+        )}
+        <div class="actions">
+          <a class="btn btn-primary" href={REPO}><Icon name="github" />Follow on GitHub</a>
+          <a class="btn btn-secondary" href={url('models/')}>How models are released</a>
+        </div>
       </div>
-      <a class="btn btn-primary" href={REPO}><Icon name="github" />Open the repository</a>
     </div>
   </section>
 </Base>
 
 <style>
+  /* Hero: copy in the container, the tessellation from the container's middle to the viewport edge */
   .hero {
     position: relative;
-    padding-block: clamp(2.5rem, 1rem + 5vw, 5.5rem) clamp(3.5rem, 7vw, 6rem);
   }
-  .hero-grid {
-    display: grid;
-    gap: var(--s-7);
-    align-items: center;
+  .hero-inner {
+    padding-block: clamp(2.5rem, 1rem + 5vw, 4rem) var(--s-7);
   }
   .hero h1 {
-    font-size: var(--fs-display);
-    letter-spacing: -0.04em;
-    line-height: 1;
-    max-width: 10ch;
+    font-size: clamp(2.75rem, 1.5rem + 4.2vw, 5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    max-width: 9ch;
   }
   .hero .lead {
     margin-top: var(--s-5);
-    max-width: 30em;
+    max-width: 22em;
   }
   .hero .actions {
     margin-top: var(--s-6);
   }
+  .hero :global(.hero-art) {
+    height: clamp(15rem, 68vw, 26rem);
+  }
   @media (min-width: 64rem) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: clamp(3rem, 6vw, 6rem);
+    .hero {
+      --edge: max(var(--gutter), (100% - var(--container)) / 2);
+      display: flex;
+      align-items: center;
+      min-height: clamp(32rem, calc(100svh - var(--nav-h) - 6rem), 42rem);
+    }
+    .hero-inner {
+      padding-block: var(--s-8);
+    }
+    .hero-copy {
+      max-width: calc(min(100%, var(--container)) * 0.5 - var(--s-7));
+    }
+    .hero :global(.hero-art) {
+      position: absolute;
+      inset-block: 0;
+      right: 0;
+      left: calc(var(--edge) + min(100% - 2 * var(--gutter), var(--container)) * 0.5);
+      height: auto;
     }
   }
 
-  .section-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--s-3) var(--s-6);
-    margin-bottom: var(--s-7);
-  }
-  .section-head .lead {
-    margin-top: var(--s-3);
-    max-width: 30em;
-  }
   .more {
     font-weight: 550;
     text-decoration: none;
@@ -155,96 +142,145 @@ const recordYaml = record.map(([k, v]) => `${(k + ':').padEnd(pad)}${v}`).join('
     text-decoration: underline;
   }
 
-  .directions {
-    grid-template-columns: 1fr;
-  }
-  .directions h3 {
-    margin-top: var(--s-1);
-  }
-  @media (min-width: 40rem) {
-    .directions {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .directions li:last-child {
-      grid-column: 1 / -1;
-    }
-  }
-  @media (min-width: 64rem) {
-    .directions {
-      grid-template-columns: repeat(6, 1fr);
-    }
-    .directions li {
-      grid-column: span 2;
-    }
-    .directions li:nth-child(n + 4) {
-      grid-column: span 3;
-    }
-    .directions li:nth-child(n + 4) p {
-      max-width: 30em;
-    }
-  }
-  .directions .cell-link {
-    min-height: 11rem;
-  }
-
-  .split {
+  /* Research directions: an index, heading on the left and one row per direction */
+  .index {
     display: grid;
-    gap: var(--s-6);
-    align-items: center;
-  }
-  .split-copy .lead {
-    margin-top: var(--s-4);
-  }
-  .split-copy .more {
-    margin-top: var(--s-3);
-  }
-  @media (min-width: 64rem) {
-    .split {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: clamp(3rem, 6vw, 6rem);
-    }
-  }
-
-  .family {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  @media (min-width: 64rem) {
-    .family {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-  .family .cell-link {
-    gap: var(--s-1);
-    padding-top: var(--s-6);
-  }
-  .family .cell-link :global(.tiers) {
-    margin-bottom: var(--s-5);
-  }
-  .family-status {
-    margin-top: var(--s-4);
-    color: var(--text-2);
-    font-size: var(--fs-small);
-  }
-  @media (max-width: 24rem) {
-    .family {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .closing {
-    padding-block: var(--s-8);
-  }
-  .closing-inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
     gap: var(--s-5) var(--s-7);
   }
-  .closing h2 {
-    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
-  }
-  .closing p {
+  .index-head .more {
     margin-top: var(--s-2);
+  }
+  .dirs {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .dirs li {
+    border-bottom: 1px solid var(--border);
+  }
+  .dirs a {
+    display: grid;
+    gap: var(--s-1) var(--s-6);
+    padding: var(--s-5) var(--s-2);
+    margin-inline: calc(-1 * var(--s-2));
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .dirs a:hover {
+    background: var(--surface);
+    color: inherit;
+  }
+  .dirs a:focus-visible {
+    outline-offset: -2px;
+  }
+  .dirs h3 {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .dirs p {
+    color: var(--text-2);
+    line-height: 1.55;
+    max-width: 34em;
+  }
+  @media (min-width: 48rem) {
+    .dirs a {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: baseline;
+    }
+  }
+  @media (min-width: 64rem) {
+    .index {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      align-items: start;
+    }
+    .index-head {
+      position: sticky;
+      top: calc(var(--nav-h) + var(--s-5));
+    }
+    .index-head h2 {
+      max-width: 6em;
+    }
+  }
+
+  /* Experiment record: a denser band */
+  .record {
+    background: var(--surface);
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+  .record-inner {
+    display: grid;
+    gap: var(--s-6) var(--s-7);
+  }
+  .record-head h2 {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    max-width: 12em;
+  }
+  .record-head p {
+    margin-top: var(--s-3);
+    color: var(--text-2);
+    max-width: 24em;
+  }
+  .record-head .more {
+    margin-top: var(--s-2);
+  }
+  .fields {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    column-gap: var(--s-6);
+  }
+  .fields div {
+    break-inside: avoid;
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .fields dt {
+    font-weight: 600;
+  }
+  .fields dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+  @media (min-width: 64rem) {
+    .record-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+    .fields {
+      columns: 2;
+    }
+  }
+  @media (max-width: 26rem) {
+    .fields div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  /* Models and the closing action */
+  .status-inner {
+    display: grid;
+    gap: var(--s-4) var(--s-7);
+  }
+  .status h2 {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  }
+  .status p {
+    color: var(--text-2);
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    max-width: 30em;
+  }
+  .status .actions {
+    margin-top: var(--s-5);
+  }
+  @media (min-width: 64rem) {
+    .status-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
   }
 </style>
