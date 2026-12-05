@@ -9,6 +9,9 @@ document the review of the refinement pull request and can be removed once it is
   (opening viewport, 2x), full pages at 1440 and 390 wide, the Models page, and the static frame shown under
   `prefers-reduced-motion: reduce`.
 - `states/`: the tessellation following a pointer in both appearances, and the new social preview (`og.png`).
+  `intro-1440x900-light.png` and `intro-390x844-dark.png` are frame sheets of the homepage introduction
+  (`HeroIntro.astro`), read left to right: 0, 300, 600, 750, 900, 1000, 1100, 1200, 1300, 1400 and 1550 ms,
+  then the running tessellation at 2.3 s.
 - `hero-light.mp4`, `hero-dark.mp4`: the hero tessellation cropped, about 19 seconds: the build-up from the coarse
   grid, autonomous movement, the pointer entering and moving, and the return to the path after it leaves.
   `hero-light-page.mp4` and `hero-dark-page.mp4` show the same run with the whole first screen.

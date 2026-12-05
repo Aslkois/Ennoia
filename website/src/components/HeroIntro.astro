@@ -1,0 +1,254 @@
+---
+/**
+ * Homepage introduction, about 1.5 s, once per browser session.
+ *
+ * The canonical mark is traced along its own path and the focal point set
+ * last. A hairline frame appears around it and grows into the hero section:
+ * the frame is the hero's own clip, so the hero is revealed by it rather than
+ * covered and swapped. The mark then travels to the tessellation's resting
+ * focal point; the field opens from there and the tessellation, held on its
+ * coarse grid until then, starts subdividing from that point. Meanwhile the
+ * headline, lead and actions settle in. Only transform, opacity and
+ * clip-path change, so nothing reflows.
+ *
+ * IntroGate.astro decides before first paint whether this plays (it adds
+ * `intro` to <html>). Any scroll, key or pointer input finishes it at once.
+ * Place inside `section.hero`, after its content. See DESIGN.md, section 11.
+ */
+import Mark from './Mark.astro';
+---
+<div class="hero-intro" aria-hidden="true" data-intro>
+  <div class="hero-intro-frame" data-intro-frame></div>
+  <Mark class="hero-intro-mark" size="4.5rem" />
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    if (!root.classList.contains('intro')) return;
+
+    var layer = document.querySelector('[data-intro]');
+    var hero = layer && layer.closest('.hero');
+    var frame = layer && layer.querySelector('[data-intro-frame]');
+    var mark = layer && layer.querySelector('.hero-intro-mark');
+    var path = mark && mark.querySelector('path');
+    var dot = mark && mark.querySelector('circle');
+    var art = hero && hero.querySelector('[data-tess]');
+    var copy = hero ? [].slice.call(hero.querySelectorAll('.hero-copy > *')) : [];
+    if (!hero || !frame || !path || !dot || !art || window.scrollY > 0) {
+      root.classList.remove('intro');
+      return;
+    }
+    root.classList.add('intro-running');
+
+    // Timeline, in ms. Every phase overlaps the next, so there is no pause.
+    var END = 1500;
+
+    function bezier(x1, y1, x2, y2) {
+      return function (t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        var lo = 0, hi = 1, s = t;
+        for (var i = 0; i < 24; i++) {
+          s = (lo + hi) / 2;
+          var x = 3 * (1 - s) * (1 - s) * s * x1 + 3 * (1 - s) * s * s * x2 + s * s * s;
+          if (x < t) lo = s;
+          else hi = s;
+        }
+        return 3 * (1 - s) * (1 - s) * s * y1 + 3 * (1 - s) * s * s * y2 + s * s * s;
+      };
+    }
+    var pencil = bezier(0.42, 0, 0.3, 1); // light touch-down, steady line, gentle lift
+    var move = bezier(0.65, 0, 0.35, 1); // the frame and the mark: accelerate, then settle
+    var settle = bezier(0.2, 0, 0, 1); // the site easing (--ease), for reveals
+    function at(t, a, b) {
+      return t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a);
+    }
+    function mix(a, b, k) {
+      return a + (b - a) * k;
+    }
+    function clamp(v, lo, hi) {
+      return lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
+    }
+
+    var length = path.getTotalLength();
+    path.style.strokeDasharray = length + ' ' + length;
+    var size = mark.getBoundingClientRect().width;
+    var box = size * 1.5; // the small frame around the finished mark
+    var start = null;
+    var raf = 0;
+    var done = false;
+    var handed = false;
+
+    // Releases the tessellation (Tessellation.astro holds it on its coarse
+    // grid while the introduction runs), optionally from a focal point given
+    // as fractions of the field.
+    function handoff(point) {
+      if (handed) return;
+      handed = true;
+      root.dataset.introHandoff = '';
+      window.dispatchEvent(new CustomEvent('ennoia:intro-handoff', { detail: point || null }));
+    }
+    var stops = ['wheel', 'touchstart', 'keydown', 'pointerdown', 'scroll'];
+    var opts = { passive: true, capture: true };
+
+    function finish() {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      stops.forEach(function (type) {
+        window.removeEventListener(type, finish, opts);
+      });
+      root.classList.remove('intro', 'intro-running', 'intro-reveal');
+      hero.style.removeProperty('clip-path');
+      art.style.removeProperty('clip-path');
+      art.style.removeProperty('opacity');
+      handoff(null);
+      copy.forEach(function (el) {
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('transform');
+      });
+    }
+
+    function frameAt(now) {
+      if (start === null) start = now;
+      var t = now - start;
+      if (t >= END) return finish();
+
+      // Measured every frame, so a late font swap or a resize cannot leave the
+      // frame short of the hero.
+      var r = hero.getBoundingClientRect();
+      var w = r.width;
+      var h = r.height;
+      var vw = root.clientWidth;
+      var vh = window.innerHeight;
+      var visTop = Math.max(0, -r.top);
+      var visBottom = Math.min(h, vh - r.top);
+
+      // 1. The mark, centered in the window, traced from its outer end inward.
+      var pad = box / 2 + 8;
+      var cx = clamp(vw / 2 - r.left, pad, w - pad);
+      var cy = clamp(vh / 2 - r.top, visTop + pad, visBottom - pad);
+      var drawn = pencil(at(t, 0, 520));
+      path.style.visibility = drawn > 0 ? 'visible' : 'hidden';
+      path.style.strokeDashoffset = String(length * (1 - drawn));
+      // 2. The focal point, last.
+      dot.style.transform = 'scale(' + settle(at(t, 480, 600)) + ')';
+
+      // 3. A hairline frame around the mark. 4. It grows into the hero box:
+      // width first, height just behind it. Its bottom edge lands on the
+      // section rule below the hero.
+      var shown = settle(at(t, 560, 680));
+      var gx = move(at(t, 640, 1000));
+      var gy = move(at(t, 690, 1050));
+      var s = box * (0.94 + 0.06 * shown);
+      var left = mix(cx - s / 2, 0, gx);
+      var right = mix(cx + s / 2, w, gx);
+      var top = mix(cy - s / 2, 0, gy);
+      var bottom = mix(cy + s / 2, h + 1, gy);
+      frame.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+      frame.style.width = right - left + 'px';
+      frame.style.height = bottom - top + 'px';
+      frame.style.opacity = String(shown * (1 - settle(at(t, 1060, 1300))));
+      if (gx < 1 || gy < 1) {
+        hero.style.clipPath =
+          'inset(' + Math.max(0, top) + 'px ' + Math.max(0, w - right) + 'px ' + Math.max(0, h - bottom) + 'px ' + Math.max(0, left) + 'px)';
+      } else {
+        hero.style.removeProperty('clip-path');
+      }
+
+      // 5. The mark travels to the tessellation's resting focal point (kept
+      // inside the visible part of the field on short screens), which opens
+      // from where it lands.
+      var d = art.getBoundingClientRect();
+      var dl = d.left - r.left;
+      var dt = d.top - r.top;
+      var px = clamp(dl + d.width * (Number(art.dataset.fx) || 0.5), dl + size / 2, dl + d.width - size / 2);
+      var py = clamp(dt + d.height * (Number(art.dataset.fy) || 0.5), Math.max(dt, visTop) + size / 2, Math.min(dt + d.height, visBottom) - size / 2);
+      var k = move(at(t, 820, 1180));
+      var mx = mix(cx, px, k);
+      var my = mix(cy, py, k);
+      mark.style.transform = 'translate(' + (mx - size / 2) + 'px,' + (my - size / 2) + 'px) scale(' + (1 - 0.45 * k) + ')';
+      mark.style.opacity = String(1 - settle(at(t, 1100, 1300)));
+
+      var open = move(at(t, 1060, 1440));
+      var seed = size * 0.55; // the mark's box as it arrives
+      var lx = clamp(px - dl, seed / 2, d.width - seed / 2);
+      var ly = clamp(py - dt, seed / 2, d.height - seed / 2);
+      art.style.clipPath =
+        'inset(' +
+        mix(ly - seed / 2, 0, open) + 'px ' +
+        mix(d.width - lx - seed / 2, 0, open) + 'px ' +
+        mix(d.height - ly - seed / 2, 0, open) + 'px ' +
+        mix(lx - seed / 2, 0, open) + 'px)';
+      art.style.opacity = String(settle(at(t, 1060, 1160)));
+      if (t >= 1060) handoff({ x: lx / d.width, y: ly / d.height });
+
+      // 6. Headline, lead and actions, in reading order; then the navigation
+      // and the rest of the page.
+      copy.forEach(function (el, i) {
+        var c = settle(at(t, 900 + i * 60, 1280 + i * 60));
+        el.style.opacity = String(c);
+        el.style.transform = c < 1 ? 'translateY(' + (1 - c) * 12 + 'px)' : '';
+      });
+      if (t >= 1050) root.classList.add('intro-reveal');
+
+      raf = requestAnimationFrame(frameAt);
+    }
+
+    stops.forEach(function (type) {
+      window.addEventListener(type, finish, opts);
+    });
+    setTimeout(finish, END + 1500);
+    raf = requestAnimationFrame(frameAt);
+  })();
+</script>
+
+<style is:global>
+  .hero-intro {
+    display: none;
+  }
+  html.intro .hero-intro {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .hero-intro-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border: 1px solid var(--border);
+    opacity: 0;
+  }
+  .hero-intro .hero-intro-mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: clamp(3.75rem, 3rem + 2.5vw, 5.25rem);
+    height: clamp(3.75rem, 3rem + 2.5vw, 5.25rem);
+    transform-origin: 50% 50%;
+  }
+  .hero-intro .hero-intro-mark path {
+    visibility: hidden;
+  }
+  .hero-intro .hero-intro-mark circle {
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  /* Hidden from first paint until the introduction reveals them. */
+  html.intro .hero-copy > *,
+  html.intro .hero [data-tess],
+  html.intro :is(body > header, body > footer, main > :not(.hero)) {
+    opacity: 0;
+  }
+  html.intro.intro-reveal :is(body > header, body > footer, main > :not(.hero)) {
+    opacity: 1;
+    transition: opacity 380ms var(--ease);
+  }
+</style>

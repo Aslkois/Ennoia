@@ -2,10 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Tessellation from '../components/Tessellation.astro';
+import IntroGate from '../components/IntroGate.astro';
+import HeroIntro from '../components/HeroIntro.astro';
 import { directions, record, models } from '../lib/content';
 import { url, REPO } from '../lib/url';
 ---
 <Base description="Ennoia is an independent AI research project developing an open-source model family, studying how much capability a model can reach for the computation it takes to train and run.">
+  <IntroGate slot="head" />
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero-inner">
       <div class="hero-copy">
@@ -18,6 +21,7 @@ import { url, REPO } from '../lib/url';
       </div>
     </div>
     <Tessellation class="hero-art" />
+    <HeroIntro />
   </section>
 
   <section class="section rule" aria-labelledby="research-title">

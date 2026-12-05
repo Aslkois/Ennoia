@@ -104,6 +104,10 @@ const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132 } = Ast
     let last = 0;
     let frame = 0;
     let onScreen = true;
+    // The homepage introduction (HeroIntro.astro) holds the field on its coarse
+    // grid until the mark arrives, then releases it from the mark's position.
+    const docEl = document.documentElement;
+    let held = !still && docEl.classList.contains('intro') && !('introHandoff' in docEl.dataset);
 
     const isStill = () => still || reduce.matches;
 
@@ -150,7 +154,7 @@ const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132 } = Ast
     };
 
     const schedule = () => {
-      if (frame || isStill() || !onScreen || document.hidden) return;
+      if (frame || held || isStill() || !onScreen || document.hidden) return;
       frame = requestAnimationFrame(tick);
     };
     const stop = () => {
@@ -177,6 +181,26 @@ const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132 } = Ast
     };
 
     start();
+
+    if (held) {
+      const release = (at: { x: number; y: number } | null) => {
+        if (!held) return;
+        held = false;
+        watch.disconnect();
+        if (at && !isStill()) {
+          Object.assign(focus, at);
+          build(false);
+          draw();
+        }
+        schedule();
+      };
+      window.addEventListener('ennoia:intro-handoff', (e) => release((e as CustomEvent).detail ?? null), { once: true });
+      // if the introduction ends without a handoff (its script never ran), start anyway
+      const watch = new MutationObserver(() => {
+        if (!docEl.classList.contains('intro')) release(null);
+      });
+      watch.observe(docEl, { attributes: true, attributeFilter: ['class'] });
+    }
 
     new ResizeObserver(() => {
       const box = root.getBoundingClientRect();
