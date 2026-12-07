@@ -67,6 +67,12 @@ export interface ModelRelease {
   name: string;
   /** One sentence on what the release is. */
   summary: string;
+  /** Release date, ISO 8601. */
+  date?: string;
+  /** Published specifications, in groups (see SpecList.astro). Only values that are published. */
+  specs?: { title?: string; items: { label: string; value: string; note?: string }[] }[];
+  /** Links to the release's documents; each appears only when present. */
+  links?: Partial<Record<'card' | 'weights' | 'report' | 'code' | 'evaluations', string>>;
 }
 export const models: readonly ModelRelease[] = [];
 
@@ -90,6 +96,185 @@ export const releaseFields = [
   { name: 'Source code', detail: 'Training and inference code in this repository' },
   { name: 'Deployment', detail: 'Hardware requirements and instructions for running the model' },
   { name: 'Evaluations', detail: 'Benchmark results with the code and settings that produced them' },
+] as const;
+
+/**
+ * Research phases, summarized from the separate research repository. Topics and questions only:
+ * no measurements, values or findings are published on the site yet.
+ */
+export const phases = [
+  {
+    id: 'phase-0',
+    name: 'Phase 0',
+    title: 'Architectural research',
+    status: 'complete',
+    summary:
+      'A source-level study of how current open language-model code works, from the mathematics to the hardware, checked with small reproductions.',
+    covered: [
+      'Autograd, the training step and optimizers',
+      'Tokens, embeddings and the output head',
+      'The transformer block',
+      'Attention and attention kernels',
+      'Mixture of experts',
+      'State-space models and linear attention',
+      'Inference systems',
+      'Numerical precision and quantization',
+      'Distributed training',
+      'Evaluation',
+    ],
+  },
+  {
+    id: 'phase-1',
+    name: 'Phase 1',
+    title: 'Baseline and evaluation infrastructure',
+    status: 'complete',
+    summary:
+      'A conventional dense baseline trained across many seeds to measure run-to-run noise, a modular evaluation suite, and tools that keep different measures of compute apart.',
+    covered: [
+      'A measurement protocol fixed before any run',
+      'A pre-registered baseline and its noise floor',
+      'An evaluation suite that new models plug into without changes',
+      'Efficiency measurement for training and inference',
+      'Prioritised hypotheses for the next phase',
+    ],
+  },
+  {
+    id: 'phase-2',
+    name: 'Phase 2',
+    title: 'Hypotheses at matched compute',
+    status: 'next',
+    summary:
+      'Testing the prioritised hypotheses against the Phase 1 baseline at equal compute. None has been tested yet, and no new architecture has been proposed.',
+    covered: [],
+  },
+] as const;
+
+/** Topics used to group experiments. Each maps to a research direction where one applies. */
+export const areas = [
+  { id: 'training', label: 'training' },
+  { id: 'attention', label: 'attention' },
+  { id: 'architecture', label: 'architecture' },
+  { id: 'inference', label: 'inference' },
+  { id: 'precision', label: 'precision and routing' },
+  { id: 'measurement', label: 'measurement' },
+] as const;
+export type AreaId = (typeof areas)[number]['id'];
+
+export interface Experiment {
+  id: string;
+  phase: 'phase-0' | 'phase-1';
+  area: AreaId;
+  title: string;
+  /** The question the experiment asks. Results are not published on the site yet. */
+  question: string;
+  /** Fields of the experiment record, filled only once a record is published. */
+  record?: Partial<Record<(typeof record)[number][0], string>>;
+}
+
+/** Experiments performed so far, by the question each one asks. */
+export const experiments: readonly Experiment[] = [
+  {
+    id: 'E01',
+    phase: 'phase-0',
+    area: 'training',
+    title: 'Scalar autograd against PyTorch',
+    question: 'Does a scalar reverse-mode autograd (micrograd) produce the same gradients as PyTorch, and where does its time go?',
+  },
+  {
+    id: 'E02',
+    phase: 'phase-0',
+    area: 'training',
+    title: 'A hand-written training step',
+    question: "Does llm.c's hand-written C forward and backward pass for GPT-2 match PyTorch, and how fast is it on a CPU?",
+  },
+  {
+    id: 'E03',
+    phase: 'phase-0',
+    area: 'measurement',
+    title: 'Seed noise in a small baseline',
+    question: 'How much does the validation loss of a small character-level model vary between random seeds, and how noisy is the estimate taken during training?',
+  },
+  {
+    id: 'E04',
+    phase: 'phase-0',
+    area: 'attention',
+    title: 'Tiled attention from the equations',
+    question: 'Do the tiled, online-softmax equations behind FlashAttention-2 reproduce exact attention, and how much memory do they save?',
+  },
+  {
+    id: 'E05',
+    phase: 'phase-0',
+    area: 'architecture',
+    title: 'State-space and linear attention forms',
+    question: "Are the chunked algorithms of Mamba-2's SSD and Gated DeltaNet equal to their recurrences, and how do they scale on a CPU?",
+  },
+  {
+    id: 'E06',
+    phase: 'phase-0',
+    area: 'inference',
+    title: 'Multi-head latent attention and the KV cache',
+    question: "Are DeepSeek-V3's two latent-attention inference paths equivalent, and how many key-value cache bytes do published configurations need?",
+  },
+  {
+    id: 'E07',
+    phase: 'phase-0',
+    area: 'precision',
+    title: 'Load balancing without an auxiliary loss',
+    question: "Does the bias-only balancing rule spread work evenly across the experts of DeepSeek-V3's router?",
+  },
+  {
+    id: 'E08',
+    phase: 'phase-0',
+    area: 'precision',
+    title: 'Weight quantization error',
+    question: "What reconstruction error do llama.cpp's weight formats leave on GPT-2's weights, and what predicts it?",
+  },
+  {
+    id: 'E09',
+    phase: 'phase-0',
+    area: 'training',
+    title: "Muon's orthogonalization step",
+    question: "How close does nanochat's five-step Polar Express iteration get to an orthogonal matrix, and what does it cost?",
+  },
+  {
+    id: 'E10',
+    phase: 'phase-0',
+    area: 'measurement',
+    title: 'Counting FLOPs',
+    question: 'Do the analytic FLOP formulas used to report hardware utilization match counts taken operator by operator?',
+  },
+  {
+    id: 'P1',
+    phase: 'phase-1',
+    area: 'measurement',
+    title: 'Dense baseline and noise floor',
+    question: 'How much does a conventional dense baseline vary across seeds, what difference can that detect, and which evaluations separate models at this scale?',
+  },
+];
+
+/** How each statement in the research is labelled. */
+export const evidence = [
+  { key: 'S', name: 'Source', detail: 'Read in pinned source code, with a permanent link to the line' },
+  { key: 'M', name: 'Measured', detail: 'Measured in the research repository, with the raw output committed' },
+  { key: 'D', name: 'Derived', detail: 'Worked out on paper, with the derivation shown' },
+  { key: 'P', name: 'Reported', detail: 'Reported by a paper or vendor and not reproduced' },
+  { key: 'H', name: 'Hypothesis', detail: 'Not tested, and never to be read as a finding' },
+] as const;
+
+/** Four measures of compute, reported side by side and never converted into one another. */
+export const computeMeasures = [
+  { name: 'Analytic FLOPs', detail: 'The multiply-adds the equations require, counted from tensor shapes and the attention mask', role: 'The budget: arms are compared at equal analytic compute' },
+  { name: 'Counted FLOPs', detail: "What the framework's operation counter reports", role: 'A cross-check of the matrix multiplications' },
+  { name: 'Executed work', detail: 'What a particular kernel actually does, such as skipping masked tiles', role: 'Recorded with the kernel path, not budgeted' },
+  { name: 'Wall-clock time', detail: 'Measured on named hardware', role: 'Reported beside compute, never converted into it' },
+] as const;
+
+/** Rules every comparison follows. */
+export const principles = [
+  { title: 'Equal compute', detail: 'Two designs are compared at the same analytic compute, against a well-tuned baseline.' },
+  { title: 'Seeds set in advance', detail: 'The number of seeds per arm follows from the measured noise floor and the smallest effect worth detecting, fixed before training.' },
+  { title: 'Honest outcomes', detail: 'A result is called no effect only when its whole interval lies within the threshold. Otherwise it is inconclusive at that number of seeds.' },
+  { title: 'Named hardware', detail: 'Every timing names its machine. Measurements so far ran on a CPU-only host, so none of them is evidence about GPU performance.' },
 ] as const;
 
 /** Technical notes under /research/. */

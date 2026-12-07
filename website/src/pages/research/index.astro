@@ -1,17 +1,31 @@
 ---
 import Article from '../../layouts/Article.astro';
-import { directions, record, notes } from '../../lib/content';
+import Phases from '../../components/Phases.astro';
+import DirectionDiagram from '../../components/DirectionDiagram.astro';
+import { directions, notes, experiments } from '../../lib/content';
 import { url } from '../../lib/url';
 ---
 <Article
   title="Research"
-  description="Ennoia's research directions: model architecture, computational efficiency, training efficiency, inference optimization, and evaluation and reproducibility."
-  lead="How much capability a model can reach for the computation it takes to train and run. No experimental results have been published yet."
+  description="Ennoia's research: its phases, its five directions (architecture, computational efficiency, training, inference, evaluation) and its technical notes."
+  lead="How much capability a model can reach for the computation it takes to train and run. Phases 0 and 1 are complete; their records and results are not published yet."
   research
 >
-  {directions.map((d) => (
-    <section class="entry" id={d.id} aria-labelledby={`${d.id}-title`}>
+  <section class="entry" id="phases" aria-labelledby="phases-title">
+    <h2 id="phases-title">Phases</h2>
+    <Phases />
+    <p class="aside">
+      {experiments.length} experiments have been performed so far.
+      <a href={url('research/experiments/')}>Browse them by question</a>, or read <a href={url('research/method/')}>the method</a> every result follows.
+    </p>
+  </section>
+
+  {directions.map((d, i) => (
+    <section class="entry dir" id={d.id} aria-labelledby={`${d.id}-title`}>
+      <p class="n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
       <h2 id={`${d.id}-title`}>{d.title}</h2>
+      <p class="sum">{d.summary}</p>
+      <DirectionDiagram kind={d.id} />
       <p>{d.detail}</p>
       <div class="facts">
         <div>
@@ -27,30 +41,6 @@ import { url } from '../../lib/url';
       </div>
     </section>
   ))}
-
-  <section class="entry" id="reporting" aria-labelledby="reporting-title">
-    <h2 id="reporting-title">How results are reported</h2>
-    <p>
-      Every experiment is written up against the same record, whether it succeeds or not. A failed experiment with a
-      complete record is more useful than a success that cannot be repeated.
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th scope="col">Field</th><th scope="col">Records</th></tr>
-        </thead>
-        <tbody>
-          {record.map(([k, v]) => (
-            <tr><th scope="row">{k[0].toUpperCase() + k.slice(1)}</th><td>{v}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p>
-      Efficiency is reported against quality, training and inference cost, memory, latency and throughput, never
-      against parameter count alone.
-    </p>
-  </section>
 
   <section class="entry" id="notes" aria-labelledby="notes-title">
     <h2 id="notes-title">Notes</h2>
@@ -68,6 +58,9 @@ import { url } from '../../lib/url';
 </Article>
 
 <style>
+  .entry {
+    scroll-margin-top: calc(var(--nav-h) + var(--s-5));
+  }
   .entry + .entry {
     margin-top: var(--s-8);
     padding-top: var(--s-7);
@@ -82,6 +75,32 @@ import { url } from '../../lib/url';
   }
   .entry > * + * {
     margin-top: var(--s-4);
+  }
+  .entry :global(.phases) {
+    margin-top: var(--s-5);
+  }
+  .aside {
+    color: var(--text-2);
+  }
+  .dir .n {
+    color: var(--brand);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    margin-bottom: var(--s-1);
+  }
+  .dir .n + h2 {
+    margin-top: 0;
+  }
+  .sum {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  .dir :global(.dd) {
+    max-width: 36rem;
+    margin-block: var(--s-5);
+    padding-block: var(--s-4);
+    border-block: 1px solid var(--border);
   }
   .facts {
     display: grid;
@@ -108,30 +127,31 @@ import { url } from '../../lib/url';
     color: var(--text-2);
     font-size: 0.975rem;
   }
-  th[scope='row'] {
-    width: 9rem;
-  }
   .note-list {
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .note-list li {
+    border-bottom: 1px solid var(--border);
   }
   .note-list a {
     display: grid;
     gap: var(--s-1);
-    padding: var(--s-4) var(--s-5);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+    padding: var(--s-4) var(--s-2);
+    margin-inline: calc(-1 * var(--s-2));
     color: inherit;
     text-decoration: none;
-    transition:
-      background-color var(--t-fast) var(--ease),
-      border-color var(--t-fast) var(--ease);
+    transition: background-color var(--t-fast) var(--ease);
   }
   .note-list a:hover {
     background: var(--surface);
-    border-color: var(--border-strong);
+  }
+  .note-list a:focus-visible {
+    outline-offset: -2px;
   }
   .note-title {
+    font-size: 1.125rem;
     font-weight: 600;
     color: var(--brand);
   }

@@ -1,0 +1,27 @@
+---
+/**
+ * Inline citation: a bracketed number that links to its entry in <References>, with an accessible
+ * name that says so. `refs` is the page's reference list; `id` the key of the cited entry.
+ */
+import type { Reference } from './references';
+interface Props {
+  refs: readonly Reference[];
+  id: string;
+}
+const { refs, id } = Astro.props;
+const i = refs.findIndex((r) => r.id === id);
+if (i < 0) throw new Error(`Unknown reference: ${id}`);
+---
+<a class="cite" href={`#ref-${id}`} id={`cite-${id}`} aria-label={`Reference ${i + 1}: ${refs[i].title}`}>[{i + 1}]</a>
+<style>
+  .cite {
+    font-size: 0.8em;
+    font-variant-numeric: lining-nums;
+    text-decoration: none;
+    vertical-align: 0.15em;
+    padding-inline: 0.1em;
+  }
+  .cite:hover {
+    text-decoration: underline;
+  }
+</style>

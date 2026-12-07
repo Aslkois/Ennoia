@@ -1,0 +1,51 @@
+---
+/**
+ * A technical figure: the drawing, a number, a caption that says what it shows, and the source of
+ * its data when it has any. Numbered per page by the author (`n`). See DESIGN.md, section 8.
+ */
+interface Props {
+  n?: number;
+  caption: string;
+  /** Where the data comes from: a citation, a file or "Illustration, no data". */
+  source?: string;
+  id?: string;
+  wide?: boolean;
+}
+const { n, caption, source, id, wide = false } = Astro.props;
+---
+<figure class:list={['figure', { wide }]} id={id}>
+  <div class="figure-body"><slot /></div>
+  <figcaption>
+    {n !== undefined && <span class="fig-n">Figure {n}</span>}
+    <span>{caption}</span>
+    {source && <span class="fig-src">{source}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .figure {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+    padding-block: var(--s-4);
+    border-block: 1px solid var(--border);
+  }
+  .figure-body {
+    min-width: 0;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.125rem;
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    max-width: 40em;
+  }
+  .fig-n {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .fig-src {
+    font-size: 0.8125rem;
+  }
+</style>

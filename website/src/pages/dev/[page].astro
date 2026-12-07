@@ -1,0 +1,66 @@
+---
+/**
+ * Component specimens, for development only: built by `npm run dev`, never by `npm run build`, so
+ * nothing here is published. The values are placeholders labelled as such; they describe no model,
+ * experiment or measurement. See DESIGN.md, section 8.
+ */
+import Article from '../../layouts/Article.astro';
+import Figure from '../../components/research/Figure.astro';
+import SpecList from '../../components/research/SpecList.astro';
+import ResultTable from '../../components/research/ResultTable.astro';
+import Comparison from '../../components/research/Comparison.astro';
+import ExperimentRecord from '../../components/research/ExperimentRecord.astro';
+import ModelSpec from '../../components/research/ModelSpec.astro';
+import Cite from '../../components/research/Cite.astro';
+import References from '../../components/research/References.astro';
+import Evidence from '../../components/research/Evidence.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import type { Reference } from '../../components/research/references';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { page: 'components' } }] : [];
+}
+
+const refs: Reference[] = [
+  { id: 'spec', authors: 'Specimen author', title: 'Specimen reference title', venue: 'Placeholder venue', year: 2000, href: 'https://example.com/' },
+];
+const X = '[REAL DATA]';
+---
+<Article title="Component specimens" description="Development only." lead="Placeholder values, labelled as such. This page is not built for production." research>
+  <meta name="robots" content="noindex" slot="before-title" />
+  <div class="prose">
+    <h2 id="figure">Figure, citation, evidence</h2>
+    <p>A sentence with a citation <Cite refs={refs} id="spec" /> and an evidence label <Evidence k="H" />.</p>
+    <Figure n={1} caption="Specimen caption." source="Specimen source.">
+      <div style="height:6rem;background:var(--surface)"></div>
+    </Figure>
+    <h2 id="specs">Specifications</h2>
+    <SpecList groups={[
+      { title: 'Architecture', items: [{ label: 'Layers', value: X }, { label: 'Attention', value: X, note: 'Specimen note' }] },
+      { title: 'Training', items: [{ label: 'Tokens', value: X }, { label: 'Precision', value: X }] },
+    ]} />
+    <h2 id="results">Evaluation results</h2>
+    <ResultTable
+      caption="Specimen values, not results."
+      arms={[{ id: 'a', label: 'Arm A', baseline: true }, { id: 'b', label: 'Arm B' }]}
+      rows={[
+        { metric: 'Specimen metric', better: 'lower', cells: { a: { mean: 1, sd: 0.1, n: 4 }, b: { mean: 0.9, sd: 0.1, n: 4 } } },
+        { metric: 'Second metric', better: 'higher', digits: 1, cells: { a: { mean: 50, sd: 2, n: 4 } } },
+      ]}
+    />
+    <h2 id="comparison">Comparison</h2>
+    <Comparison title="Specimen comparison" unit="placeholder unit" better="lower" items={[
+      { label: 'Arm A', mean: 1, lo: 0.95, hi: 1.05, baseline: true },
+      { label: 'Arm B', mean: 0.92, lo: 0.88, hi: 0.97 },
+      { label: 'Arm C', mean: 1.02, lo: 0.97, hi: 1.08 },
+    ]} />
+    <h2 id="record">Experiment record</h2>
+    <ExperimentRecord e={{ id: 'X1', phase: 'phase-1', area: 'measurement', title: 'Specimen experiment', question: 'Specimen question?', record: { hypothesis: X, configuration: X, outcome: X } }} />
+    <h2 id="model">Model specification</h2>
+    <ModelSpec m={{ name: 'Ennoia-[parameter count]', summary: 'Specimen summary.', date: '2000-01-01', specs: [{ items: [{ label: 'Parameters', value: X }] }], links: { card: '#', weights: '#' } }} />
+    <h2 id="code">Code</h2>
+    <CodeBlock lang="python" code={'print("specimen")'} />
+    <h2 id="refs">References</h2>
+    <References refs={refs} />
+  </div>
+</Article>

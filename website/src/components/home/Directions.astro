@@ -1,0 +1,295 @@
+---
+/**
+ * Research directions with progressive disclosure: an index of the five directions, and one open at
+ * a time with its diagram, the reasoning and its open questions. ARIA tabs with a vertical list from
+ * 64rem and a scrolling row below that. Without JavaScript every panel is shown in turn.
+ */
+import DirectionDiagram from '../DirectionDiagram.astro';
+import { directions } from '../../lib/content';
+import { url } from '../../lib/url';
+---
+<div class="dirs" data-dirs>
+  <div class="list" role="tablist" aria-label="Research directions" aria-orientation="vertical" data-tablist hidden>
+    {directions.map((d, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`dir-tab-${d.id}`}
+        aria-controls={`dir-${d.id}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+      >
+        <span class="n num">{String(i + 1).padStart(2, '0')}</span>
+        <span class="name">{d.title}</span>
+      </button>
+    ))}
+  </div>
+  <div class="panels">
+    {directions.map((d) => (
+      <section class="panel" id={`dir-${d.id}`} role="tabpanel" aria-labelledby={`dir-tab-${d.id}`} data-panel>
+        <h3>{d.title}</h3>
+        <p class="summary">{d.summary}</p>
+        <DirectionDiagram kind={d.id} />
+        <div class="body">
+          <p>{d.detail}</p>
+          <div>
+            <h4>Open questions</h4>
+            <ul>
+              {d.questions.map((q) => <li>{q}</li>)}
+            </ul>
+          </div>
+        </div>
+        <a class="more" href={url(`research/#${d.id}`)}>{d.title} in the research overview</a>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .dirs {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .list {
+    position: relative;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  .list::-webkit-scrollbar {
+    display: none;
+  }
+  [role='tab'] {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    flex: none;
+    min-height: 3rem;
+    padding: 0 var(--s-4) 0 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 550;
+    text-align: left;
+    white-space: nowrap;
+    transition: color var(--t-fast) var(--ease);
+  }
+  [role='tab']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: var(--s-4);
+    bottom: -1px;
+    height: 2px;
+    background: var(--brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-slow) var(--ease);
+  }
+  [role='tab'][aria-selected='true']::after {
+    transform: none;
+  }
+  [role='tab']:hover,
+  [role='tab'][aria-selected='true'] {
+    color: var(--text);
+  }
+  [role='tab']:focus-visible {
+    outline-offset: -2px;
+  }
+  .n {
+    font-size: var(--fs-small);
+    color: var(--text-2);
+  }
+  [aria-selected='true'] .n {
+    color: var(--brand);
+  }
+  .name {
+    align-self: center;
+    padding-block: 0.85rem;
+  }
+
+  .panel {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .panel + .panel {
+    margin-top: var(--s-8);
+  }
+  .panels:has(.panel[hidden]) .panel + .panel {
+    margin-top: 0;
+  }
+  [data-dirs][data-ready] .panel h3 {
+    /* the tab already names the panel; the heading stays for the outline and for no-JS */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .panel h3 {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  }
+  .summary {
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    max-width: 30em;
+  }
+  .panel :global(.dd) {
+    padding-block: var(--s-4);
+    border-block: 1px solid var(--border);
+  }
+  .body {
+    display: grid;
+    gap: var(--s-4) var(--s-6);
+    align-content: start;
+    color: var(--text-2);
+  }
+  .body h4 {
+    margin: 0 0 var(--s-2);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .body ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+  .body li + li {
+    margin-top: var(--s-2);
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .body {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 64rem) {
+    .panel {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--s-5) var(--s-6);
+    }
+    .summary {
+      grid-column: 1 / -1;
+    }
+    .panel :global(.dd) {
+      grid-row: span 2;
+    }
+    .panel .more {
+      grid-column: 2;
+      align-self: start;
+    }
+  }
+  /* a panel change cross-fades with a short rise: what changed is the content, not the place */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ready] .panel:not([hidden]) > :not(.dd) {
+      animation: panel-in var(--t-slow) var(--ease) both;
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .dirs[data-ready] {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      gap: var(--s-7);
+    }
+    .list {
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      border-bottom: 0;
+      border-top: 1px solid var(--border);
+      position: sticky;
+      top: calc(var(--nav-h) + var(--s-5));
+      align-self: start;
+    }
+    [role='tab'] {
+      white-space: normal;
+      min-height: 3.5rem;
+      padding: 0 0 0 var(--s-1);
+      border-bottom: 1px solid var(--border);
+      transition:
+        color var(--t-fast) var(--ease),
+        background-color var(--t-fast) var(--ease);
+    }
+    [role='tab']:hover {
+      background: var(--surface);
+    }
+    [role='tab']::after {
+      left: -1px;
+      right: auto;
+      top: -1px;
+      bottom: -1px;
+      width: 2px;
+      height: auto;
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dirs]')) {
+    const list = root.querySelector<HTMLElement>('[data-tablist]')!;
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const vertical = matchMedia('(min-width: 64rem)');
+
+    const select = (i: number, focus = false, reveal = true) => {
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+      if (focus) tabs[i].focus();
+      // keep the chosen tab in view in the scrolling row, without moving the page
+      if (reveal && !vertical.matches) {
+        const t = tabs[i];
+        list.scrollTo({ left: t.offsetLeft - list.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' });
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      // scroll the row only, never the page
+      t.addEventListener('focus', () => {
+        if (!vertical.matches) list.scrollTo({ left: t.offsetLeft - list.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' });
+      });
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const keys: Record<string, number> = {
+          ArrowDown: (i + 1) % n,
+          ArrowRight: (i + 1) % n,
+          ArrowUp: (i - 1 + n) % n,
+          ArrowLeft: (i - 1 + n) % n,
+          Home: 0,
+          End: n - 1,
+        };
+        if (e.key in keys) {
+          e.preventDefault();
+          select(keys[e.key], true);
+        }
+      });
+    });
+    list.hidden = false;
+    root.setAttribute('data-ready', '');
+    const sync = () => list.setAttribute('aria-orientation', vertical.matches ? 'vertical' : 'horizontal');
+    vertical.addEventListener('change', sync);
+    sync();
+    // open the direction named in the address, if any
+    const fromHash = panels.findIndex((p) => `#${p.id}` === location.hash);
+    select(Math.max(0, fromHash), false, false);
+  }
+</script>

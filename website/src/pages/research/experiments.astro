@@ -1,0 +1,24 @@
+---
+import Article from '../../layouts/Article.astro';
+import ExperimentIndex from '../../components/research/ExperimentIndex.astro';
+import { url } from '../../lib/url';
+---
+<Article
+  title="Experiments"
+  description="The experiments performed in Ennoia's research so far, listed by the question each one asks."
+  lead="Every experiment performed so far, by the question it asks. Each record will be published here with its configuration, hardware, baselines, measurements, limitations and outcome."
+  research
+>
+  <p slot="before-title" class="crumb"><a href={url('research/')}>Research</a> / Experiments</p>
+  <ExperimentIndex />
+</Article>
+<style>
+  .crumb {
+    margin-bottom: var(--s-3);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .crumb a {
+    color: var(--text-2);
+  }
+</style>

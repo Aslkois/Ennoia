@@ -1,0 +1,142 @@
+---
+/**
+ * Benchmark comparison: each arm's mean as a mark on a shared axis, with its interval as a line, and
+ * the baseline as a vertical reference. A table with the same values follows for assistive
+ * technology. Values come only from published records.
+ */
+export interface ComparisonItem {
+  label: string;
+  mean: number;
+  lo: number;
+  hi: number;
+  baseline?: boolean;
+}
+interface Props {
+  title: string;
+  unit: string;
+  better: 'lower' | 'higher';
+  items: ComparisonItem[];
+  digits?: number;
+}
+const { title, unit, better, items, digits = 3 } = Astro.props;
+const min = Math.min(...items.map((i) => i.lo));
+const max = Math.max(...items.map((i) => i.hi));
+const pad = (max - min) * 0.12 || 1;
+const lo = min - pad;
+const hi = max + pad;
+const x = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+const base = items.find((i) => i.baseline);
+---
+<div class="cmp">
+  <p class="cmp-title">{title} <span>({unit}, {better} is better)</span></p>
+  <div class="rows" aria-hidden="true">
+    {items.map((i) => (
+      <div class:list={['row', { isbase: i.baseline }]}>
+        <span class="lab">{i.label}</span>
+        <span class="track">
+          {base && <span class="ref" style={`left:${x(base.mean)}`}></span>}
+          <span class="int" style={`left:${x(i.lo)};right:calc(100% - ${x(i.hi)})`}></span>
+          <span class="mean" style={`left:${x(i.mean)}`}></span>
+        </span>
+        <span class="val num">{i.mean.toFixed(digits)}</span>
+      </div>
+    ))}
+    <div class="row axis">
+      <span></span>
+      <span class="track ticks"><span class="num" style="left:0">{lo.toFixed(digits)}</span><span class="num" style="left:100%">{hi.toFixed(digits)}</span></span>
+      <span></span>
+    </div>
+  </div>
+  <table class="sr-only">
+    <caption>{title}, {unit}, {better} is better</caption>
+    <thead><tr><th scope="col">Arm</th><th scope="col">Mean</th><th scope="col">Interval</th></tr></thead>
+    <tbody>
+      {items.map((i) => (
+        <tr><th scope="row">{i.label}{i.baseline ? ' (baseline)' : ''}</th><td>{i.mean.toFixed(digits)}</td><td>{i.lo.toFixed(digits)} to {i.hi.toFixed(digits)}</td></tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .cmp {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .cmp-title {
+    font-weight: 600;
+  }
+  .cmp-title span {
+    color: var(--text-2);
+    font-weight: 400;
+    font-size: var(--fs-small);
+  }
+  .rows {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 2rem;
+    font-size: 0.9375rem;
+  }
+  .isbase .lab {
+    font-weight: 600;
+  }
+  .track {
+    position: relative;
+    height: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .ref {
+    position: absolute;
+    top: -0.5rem;
+    bottom: -0.5rem;
+    width: 0;
+    border-left: 1px dashed var(--border-strong);
+  }
+  .int {
+    position: absolute;
+    top: calc(50% - 1px);
+    height: 2px;
+    background: var(--brand-muted);
+  }
+  .mean {
+    position: absolute;
+    top: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    background: var(--brand);
+  }
+  .val {
+    text-align: right;
+    font-weight: 550;
+  }
+  .axis .track {
+    border: 0;
+    height: 1rem;
+  }
+  .ticks span {
+    position: absolute;
+    transform: translateX(-50%);
+    color: var(--text-2);
+    font-size: 0.8125rem;
+  }
+  .ticks span:first-child {
+    transform: none;
+  }
+  .ticks span:last-child {
+    transform: translateX(-100%);
+  }
+  @media (max-width: 30rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) 4rem;
+    }
+    .lab {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -4,283 +4,496 @@ import Icon from '../components/Icon.astro';
 import Tessellation from '../components/Tessellation.astro';
 import IntroGate from '../components/IntroGate.astro';
 import HeroIntro from '../components/HeroIntro.astro';
-import { directions, record, models } from '../lib/content';
+import MemoryExplorer from '../components/home/MemoryExplorer.astro';
+import Directions from '../components/home/Directions.astro';
+import Phases from '../components/Phases.astro';
+import NameAnatomy from '../components/NameAnatomy.astro';
+import { record, models, principles, evidence, experiments } from '../lib/content';
 import { url, REPO } from '../lib/url';
 ---
 <Base description="Ennoia is an independent AI research project developing an open-source model family, studying how much capability a model can reach for the computation it takes to train and run.">
   <IntroGate slot="head" />
+
   <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero-inner">
-      <div class="hero-copy">
-        <h1 id="hero-title">Intelligence with less computation.</h1>
-        <p class="lead">Independent research into more efficient AI architectures.</p>
+    <div class="container hero-copy">
+      <h1 id="hero-title">Intelligence with less computation.</h1>
+      <div class="hero-sub">
+        <p class="lead">Independent research into more efficient AI architectures, published in the open.</p>
         <div class="actions">
           <a class="btn btn-primary" href={url('research/')}>Read the research</a>
           <a class="btn btn-secondary" href={REPO}><Icon name="github" />View on GitHub</a>
         </div>
       </div>
     </div>
-    <Tessellation class="hero-art" />
+    <Tessellation class="hero-art" ledger />
     <HeroIntro />
   </section>
 
-  <section class="section rule" aria-labelledby="research-title">
-    <div class="container index">
-      <div class="index-head">
-        <h2 id="research-title">Research directions</h2>
-        <a class="more" href={url('research/')}>All research</a>
-      </div>
-      <ul class="dirs">
-        {directions.map((d) => (
-          <li>
-            <a href={url(`research/#${d.id}`)}>
-              <h3>{d.title}</h3>
-              <p>{d.summary}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="record" aria-labelledby="record-title">
-    <div class="container record-inner">
-      <div class="record-head">
-        <h2 id="record-title">One record for every experiment</h2>
-        <p>Successful or not, each one is written up with what it takes to repeat it.</p>
-        <a class="more" href={url('research/#reporting')}>How results are reported</a>
-      </div>
-      <dl class="fields">
-        {record.map(([k, v]) => (
-          <div>
-            <dt>{k[0].toUpperCase() + k.slice(1)}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
+  <section class="section statement" aria-labelledby="what-title">
+    <div class="container">
+      <h2 id="what-title" class="sr-only">What Ennoia is</h2>
+      <p class="say">
+        Ennoia is an independent research project developing an open-source model family.
+        <span>It studies how much capability a model can reach for the computation it takes to train and run, and records every experiment, including the ones that fail.</span>
+      </p>
+      <dl class="facts">
+        <div><dt>Models</dt><dd>None released yet</dd></div>
+        <div><dt>Research</dt><dd>Phases 0 and 1 complete</dd></div>
+        <div><dt>License</dt><dd>GNU AGPL v3.0</dd></div>
+        <div><dt>Source</dt><dd><a href={REPO}>Public on GitHub</a></dd></div>
       </dl>
     </div>
   </section>
 
-  <section class="section status" aria-labelledby="models-title">
-    <div class="container status-inner">
-      <h2 id="models-title">Models</h2>
-      <div class="status-body">
+  <section class="section rule" aria-labelledby="why-title">
+    <div class="container split">
+      <div class="split-head">
+        <h2 id="why-title">Why efficiency</h2>
+        <p>The memory and computation a model needs decide where it can run, and who can build with it or study it.</p>
+      </div>
+      <MemoryExplorer />
+    </div>
+  </section>
+
+  <section class="section rule" aria-labelledby="dirs-title">
+    <div class="container">
+      <div class="row-head">
+        <h2 id="dirs-title">What the research studies</h2>
+        <a class="more" href={url('research/')}>Research overview</a>
+      </div>
+      <Directions />
+    </div>
+  </section>
+
+  <section class="method" aria-labelledby="method-title">
+    <div class="container split">
+      <div class="split-head">
+        <h2 id="method-title">Method</h2>
+        <p>Every experiment is written up against the same record, whether it succeeds or not.</p>
+        <a class="more" href={url('research/method/')}>The method in full</a>
+      </div>
+      <div class="method-body">
+        <dl class="record" aria-label="The experiment record">
+          {record.map(([k, v], i) => (
+            <div class:list={{ last: i === record.length - 1 }}>
+              <dt><span class="num ri">{String(i + 1).padStart(2, '0')}</span>{k[0].toUpperCase() + k.slice(1)}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul class="rules">
+          {principles.map((p) => (
+            <li>
+              <h3>{p.title}</h3>
+              <p>{p.detail}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="labels">
+          <h3>Every statement carries its evidence</h3>
+          <ul>
+            {evidence.map((e) => (
+              <li><span class="tag">{e.key}</span><span class="lname">{e.name}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section progress" aria-labelledby="progress-title">
+    <div class="container">
+      <div class="row-head">
+        <h2 id="progress-title">Progress</h2>
+        <a class="more" href={url('research/#phases')}>Phases in detail</a>
+      </div>
+      <Phases />
+      <div class="runs">
+        <h3 id="runs-title">Experiments performed</h3>
+        <ul class="cells" aria-labelledby="runs-title" data-runs>
+          {experiments.map((e) => (
+            <li>
+              <a href={url(`research/experiments/#${e.id.toLowerCase()}`)} data-q={e.question} aria-describedby="runs-note">
+                <span class="cid">{e.id}</span>
+                <span class="sr-only">: {e.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="runs-q" aria-hidden="true" data-runs-out>{experiments[0].question}</p>
+        <p class="runs-note" id="runs-note">Questions are public; records and results are not published yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section rule close" aria-labelledby="models-title">
+    <div class="container close-inner">
+      <div class="models">
+        <h2 id="models-title">Models</h2>
         {models.length === 0 ? (
-          <p>
-            No Ennoia model has been released yet. Each release will come with its weights, evaluations and the
-            research behind it.
+          <p class="status">
+            No Ennoia model has been released. Each release will come with its weights, evaluations and the research behind it.
           </p>
         ) : (
-          <p>
-            Latest release:{' '}
-            <a href={url(`models/#${models[0].name.toLowerCase()}`)}>{models[0].name}</a>.
+          <p class="status">
+            Latest release: <a href={url(`models/#${models[0].name.toLowerCase()}`)}>{models[0].name}</a>.
           </p>
         )}
-        <div class="actions">
-          <a class="btn btn-primary" href={REPO}><Icon name="github" />Follow on GitHub</a>
-          <a class="btn btn-secondary" href={url('models/')}>How models are released</a>
-        </div>
+        <NameAnatomy size="medium" />
+        <a class="more" href={url('models/')}>How models are named and released</a>
+      </div>
+      <div class="follow">
+        <h2 id="follow-title">Follow the work</h2>
+        <ul class="ways">
+          <li>
+            <a href={REPO}>
+              <span class="w-title"><Icon name="github" />Watch the repository</span>
+              <span class="w-note">Source code, releases and progress</span>
+            </a>
+          </li>
+          <li>
+            <a href={`${REPO}/issues`}>
+              <span class="w-title">Open an issue</span>
+              <span class="w-note">Questions, corrections and proposals</span>
+            </a>
+          </li>
+          <li>
+            <a href={url('research/')}>
+              <span class="w-title">Read the research</span>
+              <span class="w-note">Directions, method, experiments and notes</span>
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 </Base>
 
+<script>
+  // Experiments strip: the question of the hovered or focused experiment, read in one place.
+  const strip = document.querySelector<HTMLElement>('[data-runs]');
+  const out = document.querySelector<HTMLElement>('[data-runs-out]');
+  if (strip && out) {
+    const links = [...strip.querySelectorAll<HTMLAnchorElement>('a[data-q]')];
+    const show = (a: HTMLAnchorElement) => {
+      links.forEach((l) => l.toggleAttribute('data-on', l === a));
+      if (out.textContent === a.dataset.q) return;
+      out.textContent = a.dataset.q ?? '';
+      out.animate?.([{ opacity: 0.2 }, { opacity: 1 }], { duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+    };
+    links.forEach((a) => {
+      a.addEventListener('pointerenter', () => show(a));
+      a.addEventListener('focus', () => show(a));
+    });
+    show(links[0]);
+  }
+</script>
+
 <style>
-  /* Hero: copy in the container, the tessellation from the container's middle to the viewport edge */
+  /* Hero: the headline at display size, then the adaptive field as a full-bleed band with its ledger */
   .hero {
     position: relative;
+    --edge: max(var(--gutter), (100% - var(--container)) / 2);
   }
-  .hero-inner {
-    padding-block: clamp(2.5rem, 1rem + 5vw, 4rem) var(--s-7);
+  .hero-copy {
+    display: grid;
+    gap: var(--s-5) var(--s-7);
+    padding-block: clamp(2.5rem, 1rem + 5vw, 4.5rem) clamp(2rem, 1rem + 3vw, 3.5rem);
   }
   .hero h1 {
-    font-size: clamp(2.75rem, 1.5rem + 4.2vw, 5rem);
-    letter-spacing: -0.045em;
-    line-height: 0.98;
-    max-width: 9ch;
+    font-size: var(--fs-display);
+    letter-spacing: -0.05em;
+    line-height: 0.94;
+    max-width: 9em;
   }
   .hero .lead {
-    margin-top: var(--s-5);
     max-width: 22em;
   }
   .hero .actions {
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
   }
   .hero :global(.hero-art) {
-    height: clamp(15rem, 68vw, 26rem);
+    border-top: 1px solid var(--border);
+  }
+  .hero :global(.hero-art .tess-field) {
+    height: clamp(14rem, 52vw, 24rem);
+    flex: none;
+  }
+  .hero :global(.ledger) {
+    padding-inline: var(--edge);
   }
   @media (min-width: 64rem) {
-    .hero {
-      --edge: max(var(--gutter), (100% - var(--container)) / 2);
-      display: flex;
-      align-items: center;
-      min-height: clamp(32rem, calc(100svh - var(--nav-h) - 6rem), 42rem);
-    }
-    .hero-inner {
-      padding-block: var(--s-8);
-    }
     .hero-copy {
-      max-width: calc(min(100%, var(--container)) * 0.5 - var(--s-7));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+      align-items: end;
     }
-    .hero :global(.hero-art) {
-      position: absolute;
-      inset-block: 0;
-      right: 0;
-      left: calc(var(--edge) + min(100% - 2 * var(--gutter), var(--container)) * 0.5);
-      height: auto;
+    .hero :global(.hero-art .tess-field) {
+      height: clamp(15rem, calc(100svh - var(--nav-h) - 31rem), 26rem);
     }
   }
 
-  .more {
+  .row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    margin-bottom: var(--s-6);
+  }
+
+  /* What Ennoia is: one statement at large size, then the facts as a ledger */
+  .say {
+    max-width: 30em;
+    font-size: var(--fs-statement);
     font-weight: 550;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+    letter-spacing: -0.03em;
+    line-height: 1.18;
   }
-  .more:hover {
-    text-decoration: underline;
+  .say span {
+    color: var(--text-2);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--s-7);
+    border-top: 1px solid var(--border);
+  }
+  .facts div {
+    padding: var(--s-4) var(--s-4) var(--s-4) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .facts dt {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .facts dd {
+    margin: var(--s-1) 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  @media (min-width: 48rem) {
+    .facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .facts div + div {
+      padding-left: var(--s-4);
+      border-left: 1px solid var(--border);
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .facts div:nth-child(even) {
+      padding-left: var(--s-4);
+      border-left: 1px solid var(--border);
+    }
   }
 
-  /* Research directions: an index, heading on the left and one row per direction */
-  .index {
+  /* Method: a denser band on the raised surface */
+  .method {
+    background: var(--surface);
+    padding-block: var(--section);
+  }
+  .method-body {
     display: grid;
-    gap: var(--s-5) var(--s-7);
+    gap: var(--s-7) var(--s-7);
   }
-  .index-head .more {
-    margin-top: var(--s-2);
+  .record {
+    margin: 0;
+    border-top: 1px solid var(--border-strong);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
-  .dirs {
+  .record div {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .record dt {
+    display: flex;
+    gap: var(--s-3);
+    font-weight: 600;
+  }
+  .ri {
+    color: var(--text-2);
+    font-weight: 450;
+  }
+  .record dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+  .record .last dd {
+    color: var(--text);
+    font-weight: 550;
+  }
+  .record .last .ri {
+    color: var(--brand);
+  }
+  .rules {
+    display: grid;
+    gap: var(--s-5) var(--s-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rules h3,
+  .labels h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .rules p {
+    margin-top: var(--s-1);
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .labels ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .labels li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 0.9375rem;
+  }
+  .labels .tag {
+    background: var(--bg);
+  }
+  @media (min-width: 48rem) {
+    .rules {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 30rem) {
+    .record div {
+      grid-template-columns: 1fr;
+      gap: var(--s-1);
+    }
+  }
+
+  /* Progress */
+  .runs {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--border);
+  }
+  .runs h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cells a {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease);
+  }
+  .cells a[data-on] {
+    background: var(--brand-fill);
+    border-color: var(--brand-fill);
+    color: var(--on-brand);
+  }
+  .cells a:active {
+    transform: translateY(1px);
+  }
+  .runs-q {
+    min-height: 3em;
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    max-width: 36em;
+  }
+  .runs-note {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+
+  /* Models and following the work */
+  .close-inner {
+    display: grid;
+    gap: var(--s-8) var(--s-7);
+  }
+  .models,
+  .follow {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .close h2 {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  }
+  .status {
+    color: var(--text-2);
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    max-width: 26em;
+    margin-bottom: var(--s-4);
+  }
+  .ways {
+    margin: 0;
     padding: 0;
     list-style: none;
     border-top: 1px solid var(--border);
   }
-  .dirs li {
+  .ways li {
     border-bottom: 1px solid var(--border);
   }
-  .dirs a {
+  .ways a {
     display: grid;
-    gap: var(--s-1) var(--s-6);
-    padding: var(--s-5) var(--s-2);
+    gap: 0.125rem;
+    padding: var(--s-4) var(--s-2);
     margin-inline: calc(-1 * var(--s-2));
     color: inherit;
     text-decoration: none;
     transition: background-color var(--t-fast) var(--ease);
   }
-  .dirs a:hover {
+  .ways a:hover {
     background: var(--surface);
-    color: inherit;
   }
-  .dirs a:focus-visible {
+  .ways a:focus-visible {
     outline-offset: -2px;
   }
-  .dirs h3 {
-    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-  .dirs p {
-    color: var(--text-2);
-    line-height: 1.55;
-    max-width: 34em;
-  }
-  @media (min-width: 48rem) {
-    .dirs a {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      align-items: baseline;
-    }
-  }
-  @media (min-width: 64rem) {
-    .index {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-      align-items: start;
-    }
-    .index-head {
-      position: sticky;
-      top: calc(var(--nav-h) + var(--s-5));
-    }
-    .index-head h2 {
-      max-width: 6em;
-    }
-  }
-
-  /* Experiment record: a denser band */
-  .record {
-    background: var(--surface);
-    padding-block: clamp(3rem, 6vw, 4.5rem);
-  }
-  .record-inner {
-    display: grid;
-    gap: var(--s-6) var(--s-7);
-  }
-  .record-head h2 {
-    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-    max-width: 12em;
-  }
-  .record-head p {
-    margin-top: var(--s-3);
-    color: var(--text-2);
-    max-width: 24em;
-  }
-  .record-head .more {
-    margin-top: var(--s-2);
-  }
-  .fields {
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    column-gap: var(--s-6);
-  }
-  .fields div {
-    break-inside: avoid;
-    display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    gap: var(--s-4);
-    padding: var(--s-3) 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .fields dt {
+  .w-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--brand);
+    font-size: 1.125rem;
     font-weight: 600;
-  }
-  .fields dd {
-    margin: 0;
-    color: var(--text-2);
-  }
-  @media (min-width: 64rem) {
-    .record-inner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    }
-    .fields {
-      columns: 2;
-    }
-  }
-  @media (max-width: 26rem) {
-    .fields div {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-  }
-
-  /* Models and the closing action */
-  .status-inner {
-    display: grid;
-    gap: var(--s-4) var(--s-7);
-  }
-  .status h2 {
-    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-  }
-  .status p {
-    color: var(--text-2);
-    font-size: var(--fs-lead);
-    line-height: 1.45;
     letter-spacing: -0.01em;
-    max-width: 30em;
   }
-  .status .actions {
-    margin-top: var(--s-5);
+  .w-note {
+    color: var(--text-2);
+    font-size: 0.9375rem;
   }
   @media (min-width: 64rem) {
-    .status-inner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    .close-inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
   }
 </style>

@@ -1,6 +1,8 @@
 ---
 import Article from '../layouts/Article.astro';
 import Icon from '../components/Icon.astro';
+import NameAnatomy from '../components/NameAnatomy.astro';
+import ModelSpec from '../components/research/ModelSpec.astro';
 import { models, releaseFields } from '../lib/content';
 import { url, REPO } from '../lib/url';
 
@@ -28,20 +30,16 @@ const toc = [
     ) : (
       <>
         <h2 id="status">Releases</h2>
-        <ul class="releases">
-          {models.map((m) => (
-            <li id={m.name.toLowerCase()}>
-              <h3>{m.name}</h3>
-              <p class="muted">{m.summary}</p>
-            </li>
-          ))}
-        </ul>
+        <div class="releases">
+          {models.map((m) => <ModelSpec m={m} />)}
+        </div>
       </>
     )}
   </section>
 
   <section class="block prose" aria-labelledby="naming">
     <h2 id="naming">Naming</h2>
+    <NameAnatomy />
     <p>
       Models are named by parameter count: <code>Ennoia-[parameter count]</code>. <span class="name">Ennoia-7B</span> would be a model with about
       seven billion parameters. The example shows the format only; it is not a planned model.
@@ -60,14 +58,16 @@ const toc = [
 
   <section class="block" aria-labelledby="releases">
     <h2 id="releases">What each release includes</h2>
-    <dl class="fields">
-      {releaseFields.map((f) => (
-        <div>
-          <dt>{f.name}</dt>
-          <dd>{f.detail}</dd>
-        </div>
+    <p class="fields-lead">Each release will document all of these. None exists yet.</p>
+    <ol class="fields">
+      {releaseFields.map((f, i) => (
+        <li>
+          <span class="fi num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="fn">{f.name}</span>
+          <span class="fd">{f.detail}</span>
+        </li>
       ))}
-    </dl>
+    </ol>
     <div class="actions">
       <a class="btn btn-secondary" href={REPO}><Icon name="github" />Watch the repository</a>
     </div>
@@ -87,14 +87,10 @@ const toc = [
   }
   .releases {
     margin-top: var(--s-4);
-    padding: 0;
-    list-style: none;
     border-top: 1px solid var(--border);
   }
-  .releases li {
-    padding: var(--s-4) 0;
-    border-bottom: 1px solid var(--border);
-    scroll-margin-top: calc(var(--nav-h) + var(--s-5));
+  .prose :global(.anatomy) {
+    margin-block: var(--s-5) var(--s-6);
   }
   .block {
     margin-top: var(--s-8);
@@ -102,28 +98,46 @@ const toc = [
   .prose h2 {
     margin-top: 0;
   }
+  .fields-lead {
+    margin-top: var(--s-3);
+    color: var(--text-2);
+  }
+  /* the documents of a release, in a fixed order */
   .fields {
     display: grid;
-    margin-top: var(--s-4);
-    border-top: 1px solid var(--border);
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border-strong);
   }
-  .fields div {
+  .fields li {
     display: grid;
-    gap: var(--s-1) var(--s-5);
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: var(--s-1) var(--s-3);
     padding: var(--s-3) 0;
     border-bottom: 1px solid var(--border);
   }
   @media (min-width: 40rem) {
-    .fields div {
-      grid-template-columns: 11rem 1fr;
+    .fields li {
+      grid-template-columns: 2rem 11rem 1fr;
     }
   }
-  dt {
+  .fi {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    padding-top: 0.1rem;
+  }
+  .fn {
     font-weight: 600;
   }
-  dd {
-    margin: 0;
+  .fd {
     color: var(--text-2);
+    grid-column: 2 / -1;
+  }
+  @media (min-width: 40rem) {
+    .fd {
+      grid-column: auto;
+    }
   }
   .actions {
     margin-top: var(--s-5);

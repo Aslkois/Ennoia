@@ -1,0 +1,77 @@
+---
+/**
+ * Specifications as groups of label and value rows: architecture descriptions and model
+ * specifications. Only published values belong here; a missing value is left out, never guessed.
+ */
+export interface SpecGroup {
+  title?: string;
+  items: { label: string; value: string; note?: string }[];
+}
+interface Props {
+  groups: SpecGroup[];
+  headingLevel?: 3 | 4;
+}
+const { groups, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h3' | 'h4';
+---
+<div class="specs">
+  {groups.map((g) => (
+    <section class="group">
+      {g.title && <H class="g-title">{g.title}</H>}
+      <dl>
+        {g.items.map((it) => (
+          <div>
+            <dt>{it.label}</dt>
+            <dd>
+              <span class="num v">{it.value}</span>
+              {it.note && <span class="note">{it.note}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
+</div>
+<style>
+  .specs {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 48rem) {
+    .specs:has(.group + .group) {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-6) var(--s-6);
+    }
+  }
+  .g-title {
+    margin-bottom: var(--s-2);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  dl {
+    margin: 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--s-4);
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9375rem;
+  }
+  dt {
+    color: var(--text-2);
+  }
+  dd {
+    margin: 0;
+    display: grid;
+  }
+  .v {
+    font-weight: 550;
+  }
+  .note {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+</style>

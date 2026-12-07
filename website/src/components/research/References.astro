@@ -1,0 +1,40 @@
+---
+/** Numbered reference list, in the order given. Entries are targets of <Cite>. */
+import type { Reference } from './references';
+interface Props {
+  refs: readonly Reference[];
+}
+const { refs } = Astro.props;
+---
+<ol class="refs">
+  {refs.map((r) => (
+    <li id={`ref-${r.id}`}>
+      <span class="who">{r.authors}.</span>{' '}
+      <a href={r.href}>{r.title}</a>.{' '}
+      <span class="where">{r.venue ? `${r.venue}, ` : ''}{r.year}.</span>
+    </li>
+  ))}
+</ol>
+<style>
+  .refs {
+    margin: 0;
+    padding-left: 1.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .refs li + li {
+    margin-top: var(--s-3);
+  }
+  .refs li::marker {
+    color: var(--text-2);
+    font-variant-numeric: lining-nums;
+  }
+  .refs li:target {
+    background: var(--brand-soft);
+    box-shadow: 0 0 0 0.35rem var(--brand-soft);
+    border-radius: 2px;
+  }
+  .where {
+    color: var(--text-2);
+  }
+</style>

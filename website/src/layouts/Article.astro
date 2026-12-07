@@ -17,8 +17,10 @@ interface Props {
   research?: boolean;
   /** Headings for "On this page". */
   toc?: { id: string; text: string }[];
+  /** Publication details under the lead, such as the kind of page and its date. */
+  meta?: { label: string; value: string; datetime?: string }[];
 }
-const { title, description, heading = title, lead, research = false, toc = [] } = Astro.props;
+const { title, description, heading = title, lead, research = false, toc = [], meta = [] } = Astro.props;
 ---
 <Base title={title} description={description}>
   <div class:list={['container', 'docs', { 'has-side': research, 'has-toc': toc.length > 0 }]}>
@@ -32,6 +34,16 @@ const { title, description, heading = title, lead, research = false, toc = [] } 
         <slot name="before-title" />
         <h1>{heading}</h1>
         {lead && <p class="lead">{lead}</p>}
+        {meta.length > 0 && (
+          <dl class="pub">
+            {meta.map((m) => (
+              <div>
+                <dt>{m.label}</dt>
+                <dd>{m.datetime ? <time datetime={m.datetime}>{m.value}</time> : m.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <slot name="after-lead" />
       </header>
       <slot />
@@ -88,8 +100,25 @@ const { title, description, heading = title, lead, research = false, toc = [] } 
     margin-bottom: var(--s-6);
     border-bottom: 1px solid var(--border);
   }
+  .page-head h1 {
+    view-transition-name: page-title;
+  }
   .page-head .lead {
     margin-top: var(--s-4);
+  }
+  .pub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    margin: var(--s-5) 0 0;
+    font-size: var(--fs-small);
+  }
+  .pub dt {
+    color: var(--text-2);
+  }
+  .pub dd {
+    margin: 0;
+    font-weight: 550;
   }
 
   @media (min-width: 64rem) {

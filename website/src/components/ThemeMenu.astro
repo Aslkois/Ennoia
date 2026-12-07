@@ -63,7 +63,11 @@ const options = [
     } catch {
       // storage unavailable: the choice holds for this page only
     }
-    apply();
+    // The whole page cross-fades to the new appearance instead of repainting color by color.
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    root.setAttribute('data-theme-switching', '');
+    doc.startViewTransition(apply).finished.finally(() => root.removeAttribute('data-theme-switching'));
   }
 
   media.addEventListener('change', () => pref === 'system' && apply());
