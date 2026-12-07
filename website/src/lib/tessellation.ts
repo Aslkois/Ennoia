@@ -148,6 +148,21 @@ export class Tessellation {
     return moving;
   }
 
+  /**
+   * Cells currently drawn (a cell counts as split once it is more than half way), and the
+   * cells a uniform grid at the finest level would need for the same field. The hero ledger
+   * shows both: the picture is the argument, and these are its own numbers.
+   */
+  count() {
+    let drawn = 0;
+    const visit = (c: Cell): void => {
+      if (c.kids && c.t >= 0.5) c.kids.forEach(visit);
+      else drawn++;
+    };
+    this.roots.forEach(visit);
+    return { drawn, uniform: this.roots.length * 4 ** this.o.maxDepth };
+  }
+
   /** Jump straight to the resting state for a focal point. */
   settle(fx: number, fy: number) {
     for (let i = 0; i < 200; i++) {

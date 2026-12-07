@@ -1,0 +1,19 @@
+---
+/** An evidence label (S, M, D, P, H) as used in the research documents. */
+import { evidence } from '../../lib/content';
+interface Props {
+  k: (typeof evidence)[number]['key'];
+}
+const { k } = Astro.props;
+const e = evidence.find((x) => x.key === k)!;
+---
+<abbr class="tag ev" title={`${e.name}: ${e.detail}`}>{e.key}<span class="sr-only"> ({e.name})</span></abbr>
+<style>
+  .ev {
+    text-decoration: none;
+    vertical-align: 0.1em;
+    height: 1.35rem;
+    min-width: 1.35rem;
+    font-size: 0.72rem;
+  }
+</style>

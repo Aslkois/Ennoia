@@ -1,0 +1,106 @@
+---
+/**
+ * One experiment: its id, title, question, phase and topic, and its record once published. Until
+ * then the record says so plainly instead of showing empty fields (DESIGN.md, section 8).
+ */
+import { record as fields, phases, areas, type Experiment } from '../../lib/content';
+interface Props {
+  e: Experiment;
+  headingLevel?: 2 | 3;
+}
+const { e, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const phase = phases.find((p) => p.id === e.phase)!;
+const area = areas.find((a) => a.id === e.area)!;
+const filled = fields.filter(([k]) => e.record?.[k]);
+---
+<article class="exp" id={e.id.toLowerCase()} data-exp data-area={e.area} data-phase={e.phase}>
+  <span class="tag eid">{e.id}</span>
+  <div class="main">
+    <H class="title">{e.title}</H>
+    <p class="q">{e.question}</p>
+    <p class="meta">
+      <span>{phase.name}</span>
+      <span aria-hidden="true">·</span>
+      <span>{area.label[0].toUpperCase() + area.label.slice(1)}</span>
+      <span aria-hidden="true">·</span>
+      <span>{filled.length > 0 ? 'Record published' : 'Performed, record not yet published'}</span>
+    </p>
+    {filled.length > 0 ? (
+      <dl class="rec">
+        {filled.map(([k]) => (
+          <div>
+            <dt>{k[0].toUpperCase() + k.slice(1)}</dt>
+            <dd>{e.record![k]}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : null}
+  </div>
+</article>
+<style>
+  .exp {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: calc(var(--nav-h) + var(--s-5));
+  }
+  .exp:target {
+    background: linear-gradient(var(--brand-soft), var(--brand-soft)) 0 0 / 100% 100% no-repeat;
+    box-shadow: -0.75rem 0 0 var(--brand-soft), 0.75rem 0 0 var(--brand-soft);
+  }
+  .eid {
+    width: 3.25rem;
+    height: 3.25rem;
+    font-size: 0.8125rem;
+  }
+  .exp:target .eid {
+    background: var(--brand-fill);
+    border-color: var(--brand-fill);
+    color: var(--on-brand);
+  }
+  /* self-contained: prose spacing around it does not reach inside */
+  .main > * {
+    margin: 0;
+  }
+  .main {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+  .title {
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+  }
+  .q {
+    max-width: 38em;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .rec {
+    margin: var(--s-2) 0 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.9375rem;
+  }
+  .rec div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rec dt {
+    font-weight: 600;
+  }
+  .rec dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+</style>

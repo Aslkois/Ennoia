@@ -1,0 +1,163 @@
+---
+/**
+ * Experiment index with a sentence-shaped filter: "Showing experiments on [topic] from [phase]."
+ * Native selects, so it works with the keyboard and assistive technology as is. Filtering happens
+ * in place; the count is announced; an empty result offers a way back. Without JavaScript the
+ * filter is hidden and every experiment is listed.
+ */
+import ExperimentRecord from './ExperimentRecord.astro';
+import { experiments, areas, phases } from '../../lib/content';
+const done = phases.filter((p) => p.status === 'complete');
+---
+<div class="xi" data-xi>
+  <form class="filter" data-filter hidden>
+    <p class="sentence">
+      Showing experiments on
+      <span class="pick">
+        <label class="sr-only" for="xi-area">Topic</label>
+        <select id="xi-area" data-area>
+          <option value="">every topic</option>
+          {areas.map((a) => <option value={a.id}>{a.label}</option>)}
+        </select>
+      </span>
+      from
+      <span class="pick">
+        <label class="sr-only" for="xi-phase">Phase</label>
+        <select id="xi-phase" data-phase>
+          <option value="">{done.length === 2 ? 'both phases' : 'every phase'}</option>
+          {done.map((p) => <option value={p.id}>{p.name.toLowerCase()}</option>)}
+        </select>
+      </span>.
+    </p>
+    <p class="count num" aria-live="polite" data-count>{experiments.length} experiments</p>
+  </form>
+  <div class="list" data-list>
+    {experiments.map((e) => <ExperimentRecord e={e} />)}
+  </div>
+  <div class="empty" data-empty hidden>
+    <p>No experiment matches both choices.</p>
+    <button class="btn btn-secondary" type="button" data-reset>Show every experiment</button>
+  </div>
+</div>
+
+<style>
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .sentence {
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    line-height: 1.6;
+  }
+  .pick {
+    position: relative;
+    display: inline-block;
+  }
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 2.75rem;
+    padding: 0 1.6rem 0 0.1rem;
+    border: 0;
+    border-bottom: 2px solid var(--brand);
+    border-radius: 0;
+    background: transparent;
+    color: var(--brand);
+    font: inherit;
+    letter-spacing: inherit;
+    field-sizing: content;
+    transition:
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease);
+  }
+  select:hover {
+    color: var(--brand-hover);
+    border-color: var(--brand-hover);
+  }
+  select:focus-visible {
+    outline-offset: 2px;
+  }
+  .pick::after {
+    content: '';
+    position: absolute;
+    right: 0.35rem;
+    top: calc(50% - 0.4rem);
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid var(--brand);
+    border-bottom: 2px solid var(--brand);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+  option {
+    color: var(--text);
+    background: var(--bg);
+  }
+  .count {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-3);
+    padding: var(--s-6) 0;
+    color: var(--text-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .list :global([data-exp]) {
+      transition: opacity var(--t-med) var(--ease);
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-xi]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-filter]')!;
+    const area = root.querySelector<HTMLSelectElement>('[data-area]')!;
+    const phase = root.querySelector<HTMLSelectElement>('[data-phase]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-exp]')];
+
+    const apply = () => {
+      let n = 0;
+      for (const el of items) {
+        const show = (!area.value || el.dataset.area === area.value) && (!phase.value || el.dataset.phase === phase.value);
+        el.hidden = !show;
+        if (show) n++;
+      }
+      count.textContent = `${n} ${n === 1 ? 'experiment' : 'experiments'}`;
+      empty.hidden = n > 0;
+      // keep the choice in the address so it can be shared
+      const q = new URLSearchParams();
+      if (area.value) q.set('topic', area.value);
+      if (phase.value) q.set('phase', phase.value);
+      history.replaceState(null, '', `${location.pathname}${q.size ? `?${q}` : ''}${location.hash}`);
+    };
+    const params = new URLSearchParams(location.search);
+    const pick = (sel: HTMLSelectElement, v: string | null) => {
+      if (v && [...sel.options].some((o) => o.value === v)) sel.value = v;
+    };
+    pick(area, params.get('topic'));
+    pick(phase, params.get('phase'));
+    form.addEventListener('submit', (e) => e.preventDefault());
+    area.addEventListener('change', apply);
+    phase.addEventListener('change', apply);
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      area.value = '';
+      phase.value = '';
+      apply();
+      area.focus();
+    });
+    form.hidden = false;
+    apply();
+  }
+</script>

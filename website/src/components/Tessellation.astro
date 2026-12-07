@@ -1,7 +1,7 @@
 ---
 /**
- * Adaptive tessellation artwork (DESIGN.md, section 9). Decorative: hidden
- * from assistive technology. The engine is src/lib/tessellation.ts.
+ * Adaptive tessellation artwork (DESIGN.md, section 9). The field is decorative and hidden
+ * from assistive technology; the optional ledger is plain text. The engine is src/lib/tessellation.ts.
  *
  * still: draw one resting frame with the focal point at (fx, fy), given as
  * fractions of the field. Used for reduced motion and the social preview.
@@ -13,27 +13,105 @@ interface Props {
   fy?: number;
   /** Target root cell size in CSS pixels; the row count is derived from it. */
   cell?: number;
+  /**
+   * Show the ledger under the field: the cells drawn now, the cells a uniform grid at the
+   * finest level would need, and the share. Numbers of the drawing itself, nothing else.
+   */
+  ledger?: boolean;
 }
-const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132 } = Astro.props;
+const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132, ledger = false } = Astro.props;
 ---
-<div
-  class:list={['tess', className]}
-  aria-hidden="true"
-  data-tess
-  data-still={still ? '' : undefined}
-  data-fx={fx}
-  data-fy={fy}
-  data-cell={cell}
->
-  <canvas></canvas>
-  <span class="tone" data-tone="line"></span>
-  <span class="tone" data-tone="fill"></span>
+<div class:list={['tess', className]}>
+  <div
+    class="tess-field"
+    aria-hidden="true"
+    data-tess
+    data-still={still ? '' : undefined}
+    data-fx={fx}
+    data-fy={fy}
+    data-cell={cell}
+  >
+    <canvas></canvas>
+    <span class="tone" data-tone="line"></span>
+    <span class="tone" data-tone="fill"></span>
+  </div>
+  {ledger && (
+    <div class="ledger" data-ledger>
+      <p>
+        <span class="v num" data-drawn>0</span>
+        <span class="k">cells drawn</span>
+      </p>
+      <p>
+        <span class="v num" data-uniform>0</span>
+        <span class="k"><span class="long">for a uniform grid as fine as the finest cell</span><span class="short">for a uniform grid this fine</span></span>
+      </p>
+      <p>
+        <span class="v num" data-share>0%</span>
+        <span class="k">of the uniform grid</span>
+      </p>
+    </div>
+  )}
 </div>
 
 <style>
   .tess {
+    display: flex;
+    flex-direction: column;
+  }
+  .tess-field {
     position: relative;
+    flex: 1;
+    min-height: 0;
     touch-action: pan-y;
+  }
+  .ledger {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+  }
+  .ledger p {
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .ledger p:first-child {
+    padding-left: 0;
+  }
+  .ledger p + p {
+    border-left: 1px solid var(--border);
+  }
+  .ledger .v {
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .ledger p:first-child .v {
+    color: var(--brand);
+  }
+  .ledger .k {
+    color: var(--text-2);
+    max-width: 16em;
+  }
+  .short {
+    display: none;
+  }
+  @media (max-width: 30rem) {
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+    .ledger p {
+      padding-inline: var(--s-2) var(--s-3);
+    }
+    .ledger p:first-child {
+      padding-left: 0;
+    }
   }
   canvas {
     position: absolute;
@@ -80,7 +158,29 @@ const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132 } = Ast
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
+  const fmt = new Intl.NumberFormat('en-US');
   for (const root of document.querySelectorAll<HTMLElement>('[data-tess]')) {
+    const ledger = root.parentElement?.querySelector<HTMLElement>('[data-ledger]') ?? null;
+    const out = ledger && {
+      drawn: ledger.querySelector<HTMLElement>('[data-drawn]')!,
+      uniform: ledger.querySelector<HTMLElement>('[data-uniform]')!,
+      share: ledger.querySelector<HTMLElement>('[data-share]')!,
+    };
+    let shown = '';
+    let lastCount = 0;
+    const report = (now = 0) => {
+      // a few updates a second are enough to read, and cheap
+      if (!out || !field || (now && now - lastCount < 120)) return;
+      lastCount = now;
+      const { drawn, uniform } = field.count();
+      const share = (drawn / uniform) * 100;
+      const text = `${drawn}|${uniform}`;
+      if (text === shown) return;
+      shown = text;
+      out.drawn.textContent = fmt.format(drawn);
+      out.uniform.textContent = fmt.format(uniform);
+      out.share.textContent = `${share < 10 ? share.toFixed(1) : Math.round(share)}%`;
+    };
     const canvas = root.querySelector('canvas')!;
     const ctx = canvas.getContext('2d');
     if (!ctx) continue;
@@ -136,6 +236,7 @@ const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132 } = Ast
       if (!field) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       field.draw(ctx, colors, dpr);
+      report();
     };
 
     const tick = (now: number) => {
@@ -149,7 +250,11 @@ const { class: className, still = false, fx = 0.6, fy = 0.46, cell = 132 } = Ast
       focus.x += (target.x - focus.x) * k;
       focus.y += (target.y - focus.y) * k;
       field?.update(focus.x * w, focus.y * h, dt);
-      draw();
+      if (field) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        field.draw(ctx, colors, dpr);
+      }
+      report(now);
       schedule();
     };
 

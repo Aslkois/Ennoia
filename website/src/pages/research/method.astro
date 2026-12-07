@@ -1,0 +1,222 @@
+---
+import Article from '../../layouts/Article.astro';
+import Figure from '../../components/research/Figure.astro';
+import { record, principles, evidence, computeMeasures } from '../../lib/content';
+import { url } from '../../lib/url';
+
+const toc = [
+  { id: 'record', text: 'The record' },
+  { id: 'comparisons', text: 'Comparisons' },
+  { id: 'compute', text: 'Measuring compute' },
+  { id: 'evidence', text: 'Evidence labels' },
+];
+---
+<Article
+  title="Method"
+  description="How Ennoia's research is conducted: one record for every experiment, comparisons at equal compute, seeds set in advance, four measures of compute kept apart, and evidence labels."
+  lead="Every experiment is written up against the same record, whether it succeeds or not. A failed experiment with a complete record is more useful than a success that cannot be repeated."
+  research
+  {toc}
+>
+  <p slot="before-title" class="crumb"><a href={url('research/')}>Research</a> / Method</p>
+
+  <section aria-labelledby="record">
+    <h2 id="record">The record</h2>
+    <Figure n={1} caption="The fields every experiment record fills in, in order. The last one is never left out.">
+      <ol class="steps">
+        {record.map(([k, v], i) => (
+          <li class:list={{ last: i === record.length - 1 }}>
+            <span class="sn num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="sk">{k[0].toUpperCase() + k.slice(1)}</span>
+            <span class="sv">{v}</span>
+          </li>
+        ))}
+      </ol>
+    </Figure>
+  </section>
+
+  <section aria-labelledby="comparisons">
+    <h2 id="comparisons">Comparisons</h2>
+    <dl class="rules">
+      {principles.map((p) => (
+        <div>
+          <dt>{p.title}</dt>
+          <dd>{p.detail}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section aria-labelledby="compute">
+    <h2 id="compute">Measuring compute</h2>
+    <p>
+      "Compute" can mean four different things. They are reported side by side and never converted into one another,
+      and a claim that something is cheaper names which one it means.
+    </p>
+    <Figure n={2} caption="Four measures of compute, from the equations to the clock. Only the first is used as a budget.">
+      <ol class="ladder">
+        {computeMeasures.map((m, i) => (
+          <li style={`--k:${i}`}>
+            <span class="bar" aria-hidden="true">{computeMeasures.map((_, j) => <span class:list={{ on: j === i }}></span>)}</span>
+            <span class="ln">{m.name}</span>
+            <span class="ld">{m.detail}</span>
+            <span class="lr">{m.role}</span>
+          </li>
+        ))}
+      </ol>
+    </Figure>
+  </section>
+
+  <section aria-labelledby="evidence">
+    <h2 id="evidence">Evidence labels</h2>
+    <p>Every quantitative statement in the research documents carries one label, so a hypothesis is never read as a finding.</p>
+    <dl class="labels">
+      {evidence.map((e) => (
+        <div>
+          <dt><span class="tag">{e.key}</span> {e.name}</dt>
+          <dd>{e.detail}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Article>
+
+<style>
+  section + section {
+    margin-top: var(--s-8);
+  }
+  h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    margin-bottom: var(--s-4);
+  }
+  section > p {
+    max-width: 40em;
+    margin-bottom: var(--s-5);
+  }
+  .crumb {
+    margin-bottom: var(--s-3);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .crumb a {
+    color: var(--text-2);
+  }
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 2rem 9.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps li:last-child {
+    border-bottom: 0;
+  }
+  .sn {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    padding-top: 0.1rem;
+  }
+  .sk {
+    font-weight: 600;
+  }
+  .sv {
+    color: var(--text-2);
+  }
+  .last .sn {
+    color: var(--brand);
+  }
+  .last .sv {
+    color: var(--text);
+    font-weight: 550;
+  }
+  @media (max-width: 36rem) {
+    .steps li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+    }
+    .sv {
+      grid-column: 2;
+    }
+  }
+  .rules,
+  .labels {
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+  .rules div,
+  .labels div {
+    display: grid;
+    gap: var(--s-1) var(--s-5);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (min-width: 40rem) {
+    .rules div,
+    .labels div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+  .labels dt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  /* the ladder: from what the equations require to what the clock shows */
+  .ladder {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ladder li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.15rem var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ladder li:last-child {
+    border-bottom: 0;
+  }
+  .bar {
+    grid-row: span 3;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    align-self: start;
+    padding-top: 0.3rem;
+  }
+  .bar span {
+    height: 0.875rem;
+    border: 1px solid var(--border-strong);
+  }
+  .bar span.on {
+    background: var(--brand-muted);
+    border-color: var(--brand-muted);
+  }
+  .ladder li:first-child .bar span.on {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+  .ln {
+    font-weight: 600;
+  }
+  .ld {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .lr {
+    font-size: 0.9375rem;
+  }
+</style>

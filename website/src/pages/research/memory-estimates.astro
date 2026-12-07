@@ -1,12 +1,35 @@
 ---
 import Article from '../../layouts/Article.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
+import Figure from '../../components/research/Figure.astro';
+import Cite from '../../components/research/Cite.astro';
+import References from '../../components/research/References.astro';
+import MemoryExplorer from '../../components/home/MemoryExplorer.astro';
+import type { Reference } from '../../components/research/references';
 import { formats, trainingState, trainingBytesPerParam, devices, bytesFor, formatGB } from '../../lib/memory';
 import { notes } from '../../lib/content';
 import { url } from '../../lib/url';
 
 const note = notes.find((n) => n.slug === 'memory-estimates')!;
 const example = 7;
+const refs: Reference[] = [
+  {
+    id: 'zero',
+    authors: 'Rajbhandari, Rasley, Ruwase and He',
+    title: 'ZeRO: Memory Optimizations Toward Training Trillion Parameter Models',
+    venue: 'arXiv 1910.02054',
+    year: 2020,
+    href: 'https://arxiv.org/abs/1910.02054',
+  },
+  {
+    id: 'mixed',
+    authors: 'Micikevicius et al.',
+    title: 'Mixed Precision Training',
+    venue: 'arXiv 1710.03740',
+    year: 2018,
+    href: 'https://arxiv.org/abs/1710.03740',
+  },
+];
 const toc = [
   { id: 'weights', text: 'Weights' },
   { id: 'training', text: 'Training state' },
@@ -46,7 +69,18 @@ print(weight_bytes(7e9, "bf16") / GB)   # 14.0
 print(training_bytes(7e9) / GB)         # 112.0
 print(fits_in(training_bytes(7e9)))     # 2 x 80 GB`;
 ---
-<Article title={note.title} description={note.summary} lead="Estimating the memory a model needs takes a few multiplications. This note lists them, and what they leave out." research {toc}>
+<Article
+  title={note.title}
+  description={note.summary}
+  lead="Estimating the memory a model needs takes a few multiplications. This note lists them, and what they leave out."
+  research
+  {toc}
+  meta={[
+    { label: 'Note', value: 'Arithmetic, not measurement' },
+    { label: 'Published', value: '4 December 2026', datetime: '2026-12-04' },
+    { label: 'Applies to', value: 'Dense models in general' },
+  ]}
+>
   <p slot="before-title" class="crumb"><a href={url('research/')}>Research</a> / Notes</p>
 
   <div class="prose">
@@ -86,6 +120,9 @@ print(fits_in(training_bytes(7e9)))     # 2 x 80 GB`;
       store a zero point, or use smaller groups, cost more. Models are often quantized with some layers, such as the
       embeddings, left at higher precision, so real files are usually a little larger than this estimate.
     </p>
+    <Figure n={1} caption="The same arithmetic for any size, format and device. Training uses the fixed mixed-precision state described below." source="Computed in the page from the bytes per parameter in this note.">
+      <MemoryExplorer source={false} />
+    </Figure>
 
     <h2 id="training">Training state</h2>
     <p>
@@ -93,7 +130,8 @@ print(fits_in(training_bytes(7e9)))     # 2 x 80 GB`;
       gradients used in the forward and backward passes, a 32-bit master copy of the weights, and Adam's two 32-bit
       moment estimates. That is {trainingBytesPerParam} bytes per parameter before any activations.
     </p>
-    <figure class="stack" aria-labelledby="stack-caption">
+    <Figure n={2} caption={`Bytes per parameter for Adam in mixed precision: ${trainingState.map((s) => `${s.label.toLowerCase()} ${s.bytes}`).join(', ')}.`} source="Following the ZeRO paper's accounting.">
+    <div class="stack">
       <div class="stack-bar" aria-hidden="true">
         {trainingState.map((s) => (
           <span class="seg" style={`flex:${s.bytes};--b:${s.bytes}`}>
@@ -103,14 +141,13 @@ print(fits_in(training_bytes(7e9)))     # 2 x 80 GB`;
           </span>
         ))}
       </div>
-      <figcaption id="stack-caption" class="muted">
-        Bytes per parameter for Adam in mixed precision: {trainingState.map((s) => `${s.label.toLowerCase()} ${s.bytes}`).join(', ')}.
-      </figcaption>
-    </figure>
+    </div>
+    </Figure>
     <p>
       For {example} billion parameters that is {formatGB(bytesFor(example, trainingBytesPerParam))}, more than a single
-      80 GB device holds. Large runs split this state across devices, which is the approach described in the ZeRO paper
-      listed below.
+      80 GB device holds. Large runs split this state across devices, which is the approach described in the ZeRO
+      paper <Cite refs={refs} id="zero" />. Keeping 32-bit master weights beside 16-bit ones follows mixed-precision
+      training <Cite refs={refs} id="mixed" />.
     </p>
 
     <h2 id="excluded">What is left out</h2>
@@ -141,15 +178,7 @@ print(fits_in(training_bytes(7e9)))     # 2 x 80 GB`;
     <CodeBlock name="memory.py" lang="python" code={code} />
 
     <h2 id="references">References</h2>
-    <ul>
-      <li>
-        Rajbhandari, Rasley, Ruwase and He. <a href="https://arxiv.org/abs/1910.02054">ZeRO: Memory Optimizations Toward
-        Training Trillion Parameter Models</a>. 2020.
-      </li>
-      <li>
-        Micikevicius et al. <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>. 2018.
-      </li>
-    </ul>
+    <References refs={refs} />
   </div>
 </Article>
 

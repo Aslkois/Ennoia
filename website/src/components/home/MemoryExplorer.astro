@@ -1,0 +1,355 @@
+---
+/**
+ * Memory explorer: how much memory a model of a given size needs, drawn as device memory filled
+ * square by square. Arithmetic from src/lib/memory.ts (bytes per parameter), not a measurement of
+ * any Ennoia model. See DESIGN.md, section 9 ("Why efficiency").
+ */
+import { formats, devices, trainingBytesPerParam } from '../../lib/memory';
+import { url } from '../../lib/url';
+
+interface Props {
+  /** Link to the note that explains the estimate (off on the note itself). */
+  source?: boolean;
+}
+const { source = true } = Astro.props;
+const id = 'mem';
+---
+<div class="mx" data-mx data-train={trainingBytesPerParam}>
+  <div class="controls">
+    <div class="control size">
+      <label for={`${id}-size`}>Parameters</label>
+      <output class="size-out num" for={`${id}-size`} data-size-out>7B</output>
+      <input id={`${id}-size`} type="range" min="0" max="1000" step="1" value="500" data-size />
+    </div>
+    <div class="control">
+      <span class="control-label" id={`${id}-use`}>Use</span>
+      <div class="segmented" role="group" aria-labelledby={`${id}-use`} data-use>
+        <button type="button" data-value="run" aria-pressed="true">Run</button>
+        <button type="button" data-value="train" aria-pressed="false">Train</button>
+      </div>
+    </div>
+    <div class="control">
+      <span class="control-label" id={`${id}-fmt`}>Weights stored as</span>
+      <div class="segmented" role="group" aria-labelledby={`${id}-fmt`} data-fmt>
+        {formats.map((f) => (
+          <button type="button" data-value={f.id} aria-pressed={f.id === 'bf16' ? 'true' : 'false'} title={f.note}>{f.label}</button>
+        ))}
+      </div>
+    </div>
+    <div class="control">
+      <span class="control-label" id={`${id}-dev`}>Device memory</span>
+      <div class="segmented" role="group" aria-labelledby={`${id}-dev`} data-dev>
+        {devices.map((d) => (
+          <button type="button" data-value={d} aria-pressed={d === 24 ? 'true' : 'false'}>{d} GB</button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="result">
+    <p class="need"><span class="num" data-need>14.0 GB</span></p>
+    <p class="verdict" aria-live="polite" data-verdict>Fits on one 24 GB device.</p>
+    <p class="scope" data-scope>Weights only, before activations and the key-value cache.</p>
+  </div>
+
+  <div class="picture" aria-hidden="true" data-picture></div>
+  <p class="key">
+    <span class="cell-key filled"></span> needed
+    <span class="cell-key"></span> free
+    <span class="sep">Each square is 2<sup>30</sup> bytes, the unit device memory is sold in.</span>
+  </p>
+  {source && (
+    <p class="source">
+      Estimates from bytes per parameter, for dense models in general.
+      <a href={url('research/memory-estimates/')}>How the estimate is made</a>
+    </p>
+  )}
+</div>
+
+<style>
+  .mx {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .controls {
+    display: grid;
+    gap: var(--s-4) var(--s-5);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 48rem) {
+    .controls {
+      grid-template-columns: minmax(0, 1.2fr) auto;
+    }
+    .size {
+      grid-row: span 3;
+    }
+  }
+  .control {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    min-width: 0;
+  }
+  label,
+  .control-label {
+    font-size: var(--fs-small);
+    font-weight: 550;
+    color: var(--text-2);
+  }
+  .size {
+    grid-template-columns: 1fr;
+  }
+  .size-out {
+    font-size: clamp(3rem, 2rem + 4vw, 5.5rem);
+    font-weight: 650;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    color: var(--text);
+  }
+  .segmented {
+    flex-wrap: wrap;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  /* range: a hairline track with a violet run and a square thumb, in the site's cell language */
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    --p: 50%;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(var(--brand), var(--brand)) 0 / var(--p) 100% no-repeat, var(--border-strong);
+  }
+  input[type='range']::-moz-range-track {
+    height: 2px;
+    background: var(--border-strong);
+  }
+  input[type='range']::-moz-range-progress {
+    height: 2px;
+    background: var(--brand);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: calc(-0.625rem + 1px);
+    border: 2px solid var(--brand);
+    border-radius: 3px;
+    background: var(--bg);
+    transition: transform var(--t-fast) var(--ease);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--brand);
+    border-radius: 3px;
+    background: var(--bg);
+  }
+  input[type='range']:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  input[type='range']:focus-visible {
+    outline-offset: 0;
+  }
+
+  .result {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 0 var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--border);
+  }
+  .need {
+    grid-row: span 2;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--brand);
+  }
+  .verdict {
+    font-weight: 550;
+  }
+  .scope {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+
+  .picture {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-3);
+    min-height: 3rem;
+  }
+  .picture :global(.dev) {
+    display: grid;
+    grid-template-columns: repeat(8, var(--cs, 9px));
+    gap: calc(var(--cs, 9px) / 5);
+    padding: calc(var(--cs, 9px) / 2);
+    border: 1px solid var(--border-strong);
+  }
+  .picture :global(.c) {
+    width: var(--cs, 9px);
+    height: var(--cs, 9px);
+    border: 1px solid var(--border-strong);
+    transition:
+      background-color var(--t-med) var(--ease),
+      border-color var(--t-med) var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+  .picture :global(.c.on) {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+  .picture :global(.more) {
+    align-self: center;
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .cell-key {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--border-strong);
+  }
+  .cell-key.filled {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+  .cell-key + .cell-key {
+    margin-left: var(--s-3);
+  }
+  .sep {
+    flex-basis: 100%;
+  }
+  .source {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .picture :global(.c) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { formats, bytesFor, formatGB } from '../../lib/memory';
+  import { segmented } from '../../lib/segmented';
+
+  const GIB = 2 ** 30;
+  // log scale from 0.5 to 200 billion parameters
+  const LO = Math.log10(0.5);
+  const HI = Math.log10(200);
+  const MAX_DEVICES = 24;
+  const words = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-mx]')) {
+    const range = root.querySelector<HTMLInputElement>('[data-size]')!;
+    const sizeOut = root.querySelector<HTMLElement>('[data-size-out]')!;
+    const need = root.querySelector<HTMLElement>('[data-need]')!;
+    const verdict = root.querySelector<HTMLElement>('[data-verdict]')!;
+    const scope = root.querySelector<HTMLElement>('[data-scope]')!;
+    const picture = root.querySelector<HTMLElement>('[data-picture]')!;
+    const fmtGroup = root.querySelector<HTMLElement>('[data-fmt]')!;
+    const trainBytes = Number(root.dataset.train);
+
+    const state = { use: 'run', fmt: 'bf16', device: 24 };
+    const billions = () => {
+      const v = 10 ** (LO + (Number(range.value) / 1000) * (HI - LO));
+      // round to a readable size
+      return v < 10 ? Math.round(v * 10) / 10 : Math.round(v);
+    };
+    const label = (b: number) => `${b.toLocaleString('en-US')}B`;
+
+    let devicesShown = -1;
+    let deviceSize = -1;
+    let cells: HTMLElement[] = [];
+
+    const drawDevices = (count: number, size: number) => {
+      const shown = Math.min(count, MAX_DEVICES);
+      if (shown === devicesShown && size === deviceSize) return;
+      devicesShown = shown;
+      deviceSize = size;
+      const dev = `<div class="dev">${'<span class="c"></span>'.repeat(size)}</div>`;
+      // squares shrink as the picture fills, so any size fits in about the same area
+      const area = Math.max(280, picture.clientWidth) * 200;
+      const cs = Math.round(Math.max(7, Math.min(18, Math.sqrt(area / (shown * size)) * 0.62)));
+      picture.style.setProperty('--cs', `${cs}px`);
+      picture.innerHTML = dev.repeat(shown) + (count > shown ? `<span class="more">and ${count - shown} more devices</span>` : '');
+      cells = [...picture.querySelectorAll<HTMLElement>('.c')];
+    };
+
+    const update = () => {
+      const b = billions();
+      sizeOut.textContent = label(b);
+      range.setAttribute('aria-valuetext', `${b.toLocaleString('en-US')} billion parameters`);
+      range.style.setProperty('--p', `${Number(range.value) / 10}%`);
+
+      const f = formats.find((x) => x.id === state.fmt)!;
+      const perParam = state.use === 'train' ? trainBytes : f.bits / 8;
+      const bytes = bytesFor(b, perParam);
+      const devBytes = state.device * GIB;
+      const count = Math.max(1, Math.ceil(bytes / devBytes));
+      const filled = Math.ceil(bytes / GIB);
+
+      need.textContent = formatGB(bytes);
+      verdict.textContent =
+        count === 1
+          ? `Fits on one ${state.device} GB device.`
+          : `Needs ${count <= 9 ? words[count - 1] : count.toLocaleString('en-US')} ${state.device} GB devices.`;
+      scope.textContent =
+        state.use === 'train'
+          ? `Training with Adam in mixed precision: ${trainBytes} bytes per parameter, before activations.`
+          : `Weights only, ${f.note}, before activations and the key-value cache.`;
+
+      drawDevices(count, state.device);
+      // memory fills in order, device by device: the delay follows the fill, capped so it stays quick
+      let prev = 0;
+      cells.forEach((c, i) => {
+        const on = i < filled;
+        if (c.classList.contains('on') !== on) {
+          c.style.setProperty('--d', `${Math.min(prev * 3, 260)}ms`);
+          prev++;
+        }
+        c.classList.toggle('on', on);
+      });
+    };
+
+    range.addEventListener('input', update);
+    segmented(root.querySelector<HTMLElement>('[data-use]')!, (v) => {
+      state.use = v;
+      // training keeps its own fixed set of formats, so the weight format does not apply
+      fmtGroup.querySelectorAll('button').forEach((btn) => (btn.disabled = v === 'train'));
+      fmt.refresh();
+      update();
+    });
+    const fmt = segmented(fmtGroup, (v) => {
+      state.fmt = v;
+      update();
+    });
+    segmented(root.querySelector<HTMLElement>('[data-dev]')!, (v) => {
+      state.device = Number(v);
+      update();
+    });
+    // start at 7B
+    range.value = String(Math.round(((Math.log10(7) - LO) / (HI - LO)) * 1000));
+    update();
+  }
+</script>

@@ -7,12 +7,15 @@ const here = Astro.url.pathname.replace(/\/?$/, '/');
 const index = url('research/');
 const groups = [
   {
-    title: 'Directions',
-    items: directions.map((d) => ({ label: d.title, href: `${index}#${d.id}` })),
+    title: 'Research',
+    items: [
+      { label: 'Method', href: url('research/method/'), page: true },
+      { label: 'Experiments', href: url('research/experiments/'), page: true },
+    ],
   },
   {
-    title: 'Methods',
-    items: [{ label: 'How results are reported', href: `${index}#reporting` }],
+    title: 'Directions',
+    items: directions.map((d) => ({ label: d.title, href: `${index}#${d.id}` })),
   },
   {
     title: 'Notes',

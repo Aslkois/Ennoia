@@ -1,0 +1,86 @@
+---
+/**
+ * A released model: name, date, summary, published specifications and its documents. Used by the
+ * Models page once `models` in src/lib/content.ts has an entry. Every field is optional except the
+ * name and summary, and a missing one is left out rather than shown empty.
+ */
+import SpecList from './SpecList.astro';
+import type { ModelRelease } from '../../lib/content';
+interface Props {
+  m: ModelRelease;
+}
+const { m } = Astro.props;
+const docs = [
+  ['card', 'Model card'],
+  ['report', 'Research report'],
+  ['evaluations', 'Evaluations'],
+  ['weights', 'Weights'],
+  ['code', 'Source code'],
+] as const;
+const date = m.date ? new Date(`${m.date}T00:00:00Z`) : null;
+---
+<article class="model" id={m.name.toLowerCase()}>
+  <header>
+    <h3 class="mname">{m.name}</h3>
+    {date && (
+      <p class="date">
+        Released <time datetime={m.date}>{date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>
+      </p>
+    )}
+    <p class="msum">{m.summary}</p>
+  </header>
+  {m.specs && m.specs.length > 0 && <SpecList groups={m.specs} headingLevel={4} />}
+  {m.links && (
+    <ul class="docs">
+      {docs.filter(([k]) => m.links?.[k]).map(([k, label]) => (
+        <li><a href={m.links![k]}>{label}</a></li>
+      ))}
+    </ul>
+  )}
+</article>
+<style>
+  .model {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6) 0;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: calc(var(--nav-h) + var(--s-5));
+  }
+  header > *,
+  .docs li {
+    margin: 0;
+  }
+  header {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .mname {
+    font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .date {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  .msum {
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    max-width: 32em;
+  }
+  .docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .docs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 550;
+  }
+</style>

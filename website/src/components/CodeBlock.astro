@@ -1,4 +1,8 @@
 ---
+/**
+ * Code example: Shiki in the two token themes, an optional file name, and a copy button that
+ * confirms in place. See DESIGN.md, section 8.
+ */
 import { Code } from 'astro:components';
 import { codeThemes } from '../lib/code-themes';
 
@@ -10,7 +14,84 @@ interface Props {
 }
 const { code, lang, name } = Astro.props;
 ---
-<div class="code">
-  {name && <div class="code-name">{name}</div>}
+<div class="code" data-code>
+  <div class="code-bar">
+    <span class="code-name">{name ?? lang}</span>
+    <button class="copy" type="button" data-copy>
+      <span data-copy-label>Copy</span>
+    </button>
+  </div>
   <Code code={code} lang={lang as any} themes={codeThemes} defaultColor={false} />
 </div>
+
+<style>
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-left: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-name {
+    padding: 0;
+    border: 0;
+  }
+  .copy {
+    min-height: 2.5rem;
+    min-width: 4.5rem;
+    padding: 0 0.875rem;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  .copy:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .copy:focus-visible {
+    outline-offset: -2px;
+  }
+  .copy[data-state='done'] {
+    color: var(--brand);
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-code]')) {
+    const btn = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]')!;
+    const pre = root.querySelector('pre');
+    if (!pre || !navigator.clipboard) {
+      btn.remove();
+      continue;
+    }
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        btn.dataset.state = 'done';
+        label.textContent = 'Copied';
+      } catch {
+        btn.dataset.state = 'error';
+        label.textContent = 'Press Ctrl+C';
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+      }
+      timer = window.setTimeout(() => {
+        delete btn.dataset.state;
+        label.textContent = 'Copy';
+      }, 1800);
+    });
+  }
+</script>

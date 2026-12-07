@@ -1,0 +1,193 @@
+---
+/**
+ * Research progress as a track of phases: complete phases fill the track in violet, the next one is
+ * a hairline. Topics only; no measurements or findings (DESIGN.md, section 9).
+ * `detail` shows what each phase covered, behind a disclosure.
+ */
+import { phases } from '../lib/content';
+interface Props {
+  detail?: boolean;
+  headingLevel?: 3 | 4;
+}
+const { detail = true, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h3' | 'h4';
+---
+<ol class="phases">
+  {phases.map((p) => (
+    <li class:list={['phase', p.status]}>
+      <span class="track" aria-hidden="true"><span class="node"></span></span>
+      <p class="meta">
+        <span class="pname">{p.name}</span>
+        <span class="status">{p.status === 'complete' ? 'Complete' : 'Next'}</span>
+      </p>
+      <H class="ptitle">{p.title}</H>
+      <p class="psum">{p.summary}</p>
+      {detail && p.covered.length > 0 && (
+        <details class="covered">
+          <summary>What it covered</summary>
+          <ul>
+            {p.covered.map((c) => <li>{c}</li>)}
+          </ul>
+        </details>
+      )}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .phases {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .phase {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    padding: 0 0 var(--s-6) var(--s-6);
+  }
+  /* vertical track below 48rem, horizontal from there */
+  .track {
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    bottom: -0.45rem;
+    width: 2px;
+    background: var(--border-strong);
+  }
+  .complete .track {
+    background: var(--brand);
+  }
+  .phase:last-child .track {
+    bottom: auto;
+    height: 0;
+  }
+  .node {
+    position: absolute;
+    left: -5px;
+    top: -0.3rem;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--brand);
+    background: var(--bg);
+  }
+  .complete .node {
+    background: var(--brand);
+  }
+  .next .node {
+    border-color: var(--border-strong);
+  }
+  .meta {
+    display: flex;
+    gap: var(--s-3);
+    align-items: baseline;
+    font-size: var(--fs-small);
+  }
+  .pname {
+    font-weight: 600;
+  }
+  .status {
+    color: var(--text-2);
+  }
+  .complete .status {
+    color: var(--brand);
+    font-weight: 550;
+  }
+  .ptitle {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .psum {
+    color: var(--text-2);
+    max-width: 30em;
+  }
+  .covered {
+    margin-top: var(--s-1);
+    font-size: 0.9375rem;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--brand);
+    font-weight: 550;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: -0.2rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--t-med) var(--ease);
+  }
+  [open] summary::after {
+    margin-top: 0.2rem;
+    transform: rotate(225deg);
+  }
+  summary:hover {
+    color: var(--brand-hover);
+  }
+  .covered ul {
+    margin: 0;
+    padding: var(--s-1) 0 0 1.1rem;
+    color: var(--text-2);
+  }
+  .covered li + li {
+    margin-top: 0.3rem;
+  }
+  /* content expansion: the list opens to its height instead of appearing at once */
+  @supports (interpolate-size: allow-keywords) {
+    .covered {
+      interpolate-size: allow-keywords;
+    }
+    .covered::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        height var(--t-slow) var(--ease),
+        opacity var(--t-slow) var(--ease),
+        content-visibility var(--t-slow) allow-discrete;
+    }
+    .covered[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .phases {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .phase {
+      padding: var(--s-6) var(--s-6) 0 0;
+    }
+    .track {
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+    .phase:last-child .track {
+      height: 2px;
+      right: 0;
+      background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px);
+    }
+    .node {
+      left: 0;
+      top: -5px;
+    }
+  }
+</style>

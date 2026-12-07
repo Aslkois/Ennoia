@@ -1,0 +1,100 @@
+---
+/**
+ * Evaluation results: one row per metric, one column per arm, each cell the mean with its spread
+ * and the number of runs. The direction of "better" is stated in the row, never left to color.
+ * Values come only from published records.
+ */
+export interface ResultArm {
+  id: string;
+  label: string;
+  baseline?: boolean;
+}
+export interface ResultRow {
+  metric: string;
+  better: 'lower' | 'higher';
+  /** Digits after the decimal point. */
+  digits?: number;
+  cells: Record<string, { mean: number; sd?: number; n?: number }>;
+}
+interface Props {
+  caption: string;
+  arms: ResultArm[];
+  rows: ResultRow[];
+}
+const { caption, arms, rows } = Astro.props;
+const f = (v: number, d: number) => v.toFixed(d);
+---
+<div class="table-wrap">
+  <table class="results">
+    <caption>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Metric</th>
+        {arms.map((a) => (
+          <th scope="col" class="n">
+            {a.label}
+            {a.baseline && <span class="base">baseline</span>}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">
+            {r.metric}
+            <span class="dir">{r.better} is better</span>
+          </th>
+          {arms.map((a) => {
+            const c = r.cells[a.id];
+            const d = r.digits ?? 3;
+            return (
+              <td class="n">
+                {c ? (
+                  <>
+                    <span class="m">{f(c.mean, d)}</span>
+                    {c.sd !== undefined && <span class="sd"> ± {f(c.sd, d)}</span>}
+                    {c.n !== undefined && <span class="runs">n = {c.n}</span>}
+                  </>
+                ) : (
+                  <span class="none">not measured</span>
+                )}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  caption {
+    padding-bottom: var(--s-3);
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    text-align: left;
+    caption-side: top;
+  }
+  .base,
+  .dir,
+  .runs {
+    display: block;
+    color: var(--text-2);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+  .base {
+    color: var(--brand);
+    font-weight: 550;
+  }
+  .m {
+    font-weight: 600;
+  }
+  .sd {
+    color: var(--text-2);
+  }
+  .none {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+/**
+ * The model naming convention from the repository README, set as type with each part labelled.
+ * The example shows the format only; it is not a planned model (DESIGN.md, section 9).
+ */
+interface Props {
+  size?: 'large' | 'medium';
+}
+const { size = 'large' } = Astro.props;
+const parts = [
+  { text: 'Ennoia', label: 'family' },
+  { text: '2.5', label: 'generation', soft: true },
+  { text: '-' },
+  { text: '7B', label: 'parameters' },
+  { text: '-' },
+  { text: 'Instruct', label: 'variant', soft: true },
+];
+---
+<figure class:list={['anatomy', size]}>
+  <p class="name" aria-label="Ennoia2.5-7B-Instruct">
+    {parts.map((p) =>
+      p.label ? (
+        <span class:list={['part', { soft: p.soft }]} aria-hidden="true">
+          <span class="text">{p.text}</span>
+          <span class="label">{p.label}</span>
+        </span>
+      ) : (
+        <span class="part sep" aria-hidden="true"><span class="text">{p.text}</span></span>
+      ),
+    )}
+  </p>
+  <figcaption>
+    The format of a model name, not a planned model. Generation and variant appear only when they exist.
+  </figcaption>
+</figure>
+
+<style>
+  .anatomy {
+    margin: 0;
+    display: grid;
+    gap: var(--s-4);
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 3.5rem;
+    padding-block: 2rem 2.25rem;
+  }
+  .part {
+    position: relative;
+  }
+  .text {
+    padding-bottom: var(--s-2);
+    border-bottom: 2px solid var(--brand);
+    font-size: clamp(1.5rem, 8vw, 4rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--text);
+  }
+  .medium .text {
+    font-size: clamp(1.375rem, 6.4vw, 3rem);
+  }
+  .soft .text {
+    color: var(--text-2);
+    border-bottom: 2px dashed var(--border-strong);
+  }
+  .sep .text {
+    border-bottom-color: transparent;
+    color: var(--text-2);
+    padding-inline: 0.04em;
+  }
+  .text {
+    display: block;
+  }
+  .label {
+    position: absolute;
+    left: 0;
+    top: calc(100% + var(--s-2));
+    white-space: nowrap;
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    line-height: 1.3;
+  }
+  .soft .label {
+    top: auto;
+    bottom: calc(100% + var(--s-2));
+  }
+  .part:not(.soft):not(.sep) .label {
+    color: var(--text);
+    font-weight: 550;
+  }
+  figcaption {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    max-width: 34em;
+  }
+</style>

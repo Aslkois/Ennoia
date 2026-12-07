@@ -244,10 +244,11 @@ import Mark from './Mark.astro';
   /* Hidden from first paint until the introduction reveals them. */
   html.intro .hero-copy > *,
   html.intro .hero [data-tess],
+  html.intro .hero .ledger,
   html.intro :is(body > header, body > footer, main > :not(.hero)) {
     opacity: 0;
   }
-  html.intro.intro-reveal :is(body > header, body > footer, main > :not(.hero)) {
+  html.intro.intro-reveal :is(body > header, body > footer, main > :not(.hero), .hero .ledger) {
     opacity: 1;
     transition: opacity 380ms var(--ease);
   }

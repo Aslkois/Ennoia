@@ -27,7 +27,8 @@
   --font: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --fs-display: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);
+  --fs-display: clamp(2.875rem, 1.4rem + 5.2vw, 6rem);
+  --fs-statement: clamp(1.625rem, 1.15rem + 1.75vw, 2.625rem);
   --fs-title: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
   --fs-h2: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
   --fs-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
@@ -53,9 +54,16 @@
   --r-sm: 6px;
   --r-md: 10px;
 
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --t-fast: 120ms;
-  --t-med: 180ms;
+  /* Motion (DESIGN.md, section 11). One family of curves and four durations. */
+  --ease: cubic-bezier(0.2, 0, 0, 1); /* settle: reveals, state changes */
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1); /* travel: things that go from one place to another */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* leave: things that disappear */
+  /* tactile: a slight overshoot for indicators that follow a choice */
+  --ease-snap: linear(0, 0.21 6%, 0.62 15%, 0.92 25%, 1.04 34%, 1.06 41%, 1.03 55%, 1 72%, 1);
+  --t-fast: 120ms; /* hover, press */
+  --t-med: 180ms; /* menus, small state changes */
+  --t-slow: 320ms; /* panels, indicators, diagrams */
+  --t-page: 260ms; /* page and appearance transitions */
 }
 
 :root[data-theme='light'] {
@@ -69,6 +77,9 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
 }
 
 html {
@@ -387,7 +398,192 @@ pre.astro-code {
   margin-bottom: var(--s-5);
 }
 
+/* Readouts: live numbers that change in place */
+.num {
+  /* lining figures; not tabular, whose separators Schibsted spaces too widely (section 6) */
+  font-variant-numeric: lining-nums;
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+/* Section skeleton shared by the home page: a heading column and a content column at 1:3 */
+.split {
+  display: grid;
+  gap: var(--s-5) var(--s-7);
+}
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    align-items: start;
+  }
+  .split > .split-head {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-5));
+  }
+}
+.split-head h2 {
+  max-width: 7.5em;
+}
+.split-head p {
+  margin-top: var(--s-3);
+  color: var(--text-2);
+  max-width: 22em;
+}
+.split-head .more {
+  margin-top: var(--s-2);
+}
+
+/* A plain text link that names its destination */
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+.more:hover {
+  text-decoration: underline;
+}
+
+/* Segmented control: one choice from a few, with a sliding indicator */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--r-sm) + 3px);
+  background: var(--bg);
+  isolation: isolate;
+}
+.segmented button {
+  position: relative;
+  z-index: 1;
+  min-height: 2.375rem;
+  min-width: 2.75rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  transition: color var(--t-fast) var(--ease);
+}
+.segmented button:hover {
+  color: var(--text);
+}
+.segmented button[aria-pressed='true'],
+.segmented button[aria-checked='true'] {
+  color: var(--text);
+}
+.segmented button:focus-visible {
+  outline-offset: -2px;
+}
+.segmented-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  transition:
+    transform var(--t-slow) var(--ease-snap),
+    width var(--t-slow) var(--ease-snap),
+    height var(--t-slow) var(--ease-snap);
+}
+.segmented:not([data-ready]) button[aria-pressed='true'] {
+  background: var(--surface-2);
+}
+.segmented button:disabled {
+  opacity: 1;
+  color: var(--text-2);
+}
+.segmented:has(button:disabled) {
+  border-style: dashed;
+}
+
+/* Small functional label, such as an evidence label or an experiment id */
+.tag {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Page transitions between documents (progressive: browsers without support navigate normally) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--t-page);
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(root) {
+  animation-name: vt-out;
+}
+::view-transition-new(root) {
+  animation-name: vt-in;
+}
+::view-transition-group(nav-indicator) {
+  animation-duration: var(--t-slow);
+  animation-timing-function: var(--ease-move);
+}
+::view-transition-group(site-header) {
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* appearance change: a plain cross-fade, no movement */
+html[data-theme-switching]::view-transition-old(root),
+html[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switching]::view-transition-new(root) {
+  animation: vt-fade var(--t-page) var(--ease);
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
