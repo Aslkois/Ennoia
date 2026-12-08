@@ -9,10 +9,10 @@ pull request and say why.
 
 ## 1. Positioning
 
-Ennoia is an independent AI research project developing an open-source model family, focused on
-computational efficiency and model architecture. The site is a research and open-source project site for
-researchers and developers. It explains what Ennoia studies and how, shows what has been done, and says
-plainly what does not exist yet. It never shows hypothetical models, invented results or placeholder data.
+Ennoia is an independent AI research project focused on computational efficiency and model architecture.
+Open-weight releases are the first step toward fully open-source models. The site explains the research,
+its current status and the model release philosophy to researchers and developers. It never shows
+hypothetical models, invented results or placeholder data.
 
 Design read: **a precise hairline-and-quadtree editorial language**. Large confident type, hairline
 structure, one violet, and one recurring unit: the square cell. Cells are the tessellation, the squares
@@ -295,7 +295,7 @@ control, set once in the base layer.
 1. **Hero**: the headline "Intelligence with less computation.", one sentence, two actions, and the tessellation
    at full bleed with its ledger.
 2. **Statement**: what Ennoia is, as one two-tone paragraph at statement size, beside four facts (models,
-   research, license, source). The facts are true today and change with the project.
+   research, software license, repository). The facts are true today and change with the project.
 3. **Why efficiency**: the memory explorer. Choose a model size, run or train, weight format and device memory;
    the picture fills device memory square by square (one square is 2^30 bytes) and the verdict says how many
    devices are needed. Arithmetic for dense models in general, from `src/lib/memory.ts`, linked to the note
@@ -323,9 +323,9 @@ five directions with their diagrams, and the notes. Sub-pages:
 ### Models and About
 
 - **Models**: status (or the list of releases through `ModelSpec` once one exists), the naming convention through
-  `NameAnatomy`, and what each release will include. No model cards, parameter targets, weights, benchmarks,
-  release dates or specifications until they exist, and never a lineup of example sizes.
-- **About**: article layout with "On this page"; includes licensing and brand assets.
+  `NameAnatomy`, and the release philosophy, including planned materials for open-weight releases. No model cards,
+  parameter targets, weights, benchmarks, release dates or specifications until they exist, and never a lineup of example sizes.
+- **About**: article layout with "On this page". Includes the approach to access and hosting, licensing and brand assets.
 
 ### What the site publishes about the research
 

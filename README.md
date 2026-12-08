@@ -1,12 +1,22 @@
 # Ennoia
 
-Ennoia is an independent AI research project developing an open-source model family, focused on maximizing model capability relative to computational cost.
+Ennoia is an independent AI research project focused on improving model capability relative to computational cost. We plan to release models with open weights first and work toward fully open-source releases.
 
 The project investigates whether more efficient architectures, training methods, and inference mechanisms can make capable AI accessible on smaller computing systems.
 
 ## Models
 
 The initial objective is to develop the most capable and computationally efficient model achievable with the research and resources available. Model size will be determined by research findings, architectural requirements, and available computation, not by predetermined capability tiers.
+
+Ennoia plans to train its own foundation models from scratch. Any experimental derivatives of third-party models will be identified separately, with their base model and applicable license terms documented.
+
+### Release philosophy
+
+Initial releases will provide downloadable weights and deployment documentation for self-hosting under each model's release terms. Fully open-source models also require the materials and permissions needed to study, modify, reproduce, and share them.
+
+We aim to publish training code, methodologies, data documentation, and reproducible training pipelines progressively as our research and infrastructure mature and funding becomes sustainable.
+
+We plan to charge for hosted access and managed infrastructure. The same model capabilities will be available through self-hosting.
 
 ### Naming
 
@@ -30,7 +40,7 @@ Earlier drafts of this README proposed four named tiers (Ennoia Doxa, Logos, Gno
 
 ## Development
 
-This repository is intended to contain the source code for Ennoia models, including:
+This repository is intended to house Ennoia's model implementation as the code becomes ready to publish, including:
 
 - Model architectures and shared components
 - Tokenization and data processing

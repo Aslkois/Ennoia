@@ -22,15 +22,15 @@ const assets = [
 <Article
   title="About"
   heading="About Ennoia"
-  description="Ennoia is an independent AI research project developing an open-source model family, studying model capability relative to computational cost."
+  description="Ennoia is an independent AI research project. Its initial model releases will be open-weight, with fully open-source models as the long-term goal."
   {toc}
 >
   <div class="prose">
     <h2 id="project">The project</h2>
     <p>
-      Ennoia is an independent AI research project into model architecture and computational efficiency, developing an
-      open-source model family. It asks how much capability a language model can reach for the computation
-      needed to train and run it.
+      Ennoia is an independent AI research project studying how much capability a language model can reach for the
+      computation needed to train and run it. Under our <a href={url('models/#releases')}>release philosophy</a>,
+      open weights are the first step toward fully open-source models.
     </p>
     <p>
       The models come second. The first step is understanding where computation goes and what it buys. Foundational
@@ -42,6 +42,10 @@ const assets = [
       The cost of training and running a model decides who can build with it and where it can run. When progress depends
       on industrial-scale infrastructure, few people can study or use it. Lower training cost, lower inference cost and
       smaller memory requirements widen that circle.
+    </p>
+    <p>
+      We plan to charge for hosted access and managed infrastructure. The same model capabilities will be available
+      through self-hosting.
     </p>
 
     <h2 id="method">How the work is done</h2>
@@ -61,8 +65,8 @@ const assets = [
     <h2 id="license">License</h2>
     <p>
       The repository's original software is licensed under the
-      <a href={LICENSE_URL}>GNU Affero General Public License v3.0</a>, so work built on it stays open. Model weights,
-      datasets and third-party components may be released under separate terms.
+      <a href={LICENSE_URL}>GNU Affero General Public License v3.0</a>. Model weights, datasets and third-party
+      components may be released under separate terms.
     </p>
 
     <h2 id="brand">Brand assets</h2>

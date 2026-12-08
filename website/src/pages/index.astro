@@ -11,7 +11,7 @@ import NameAnatomy from '../components/NameAnatomy.astro';
 import { record, models, principles, evidence, experiments } from '../lib/content';
 import { url, REPO } from '../lib/url';
 ---
-<Base description="Ennoia is an independent AI research project developing an open-source model family, studying how much capability a model can reach for the computation it takes to train and run.">
+<Base description="Ennoia is an independent AI research project focused on computational efficiency. We plan to release open weights first and work toward fully open-source models.">
   <IntroGate slot="head" />
 
   <section class="hero" aria-labelledby="hero-title">
@@ -33,14 +33,14 @@ import { url, REPO } from '../lib/url';
     <div class="container">
       <h2 id="what-title" class="sr-only">What Ennoia is</h2>
       <p class="say">
-        Ennoia is an independent research project developing an open-source model family.
-        <span>It studies how much capability a model can reach for the computation it takes to train and run, and records every experiment, including the ones that fail.</span>
+        Ennoia develops efficient AI models through independent research.
+        <span>We plan to release open weights first and work toward fully open-source models.</span>
       </p>
       <dl class="facts">
         <div><dt>Models</dt><dd>None released yet</dd></div>
         <div><dt>Research</dt><dd>Phases 0 and 1 complete</dd></div>
-        <div><dt>License</dt><dd>GNU AGPL v3.0</dd></div>
-        <div><dt>Source</dt><dd><a href={REPO}>Public on GitHub</a></dd></div>
+        <div><dt>Software license</dt><dd>GNU AGPL v3.0</dd></div>
+        <div><dt>Repository</dt><dd><a href={REPO}>Public on GitHub</a></dd></div>
       </dl>
     </div>
   </section>
@@ -132,7 +132,7 @@ import { url, REPO } from '../lib/url';
         <h2 id="models-title">Models</h2>
         {models.length === 0 ? (
           <p class="status">
-            No Ennoia model has been released. Each release will come with its weights, evaluations and the research behind it.
+            No Ennoia model has been released. Initial releases will include downloadable weights and documentation for self-hosting.
           </p>
         ) : (
           <p class="status">
