@@ -87,14 +87,13 @@ export const record = [
   ['outcome', 'Including failure'],
 ] as const;
 
-/** What each model release will document. Nothing here exists yet. */
+/** Planned materials for open-weight releases. */
 export const releaseFields = [
   { name: 'Model card', detail: 'Intended use, training data summary, limitations and risks' },
   { name: 'Specifications', detail: 'Parameter count, architecture, context length, numerical formats' },
   { name: 'Research report', detail: 'The experiments behind the design, with their records' },
   { name: 'Weights', detail: 'Downloadable checkpoints and their license' },
-  { name: 'Source code', detail: 'Training and inference code in this repository' },
-  { name: 'Deployment', detail: 'Hardware requirements and instructions for running the model' },
+  { name: 'Deployment', detail: 'Hardware requirements and instructions for self-hosting' },
   { name: 'Evaluations', detail: 'Benchmark results with the code and settings that produced them' },
 ] as const;
 

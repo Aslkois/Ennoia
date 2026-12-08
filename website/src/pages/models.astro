@@ -9,13 +9,13 @@ import { url, REPO } from '../lib/url';
 const toc = [
   { id: 'status', text: models.length ? 'Releases' : 'Status' },
   { id: 'naming', text: 'Naming' },
-  { id: 'releases', text: 'What each release includes' },
+  { id: 'releases', text: 'Release philosophy' },
 ];
 ---
 <Article
   title="Models"
-  description="Ennoia is developing an open-source model family. No model has been released yet; this page lists releases as they are published."
-  lead="Ennoia is developing an open-source model family. Models are released when the research supports them."
+  description="Ennoia plans to release open-weight foundation models for self-hosting, with fully open-source models as the long-term goal."
+  lead="Ennoia’s initial releases will be open-weight. The long-term goal is fully open-source models."
   {toc}
 >
   <section aria-labelledby="status">
@@ -57,8 +57,22 @@ const toc = [
   </section>
 
   <section class="block" aria-labelledby="releases">
-    <h2 id="releases">What each release includes</h2>
-    <p class="fields-lead">Each release will document all of these. None exists yet.</p>
+    <div class="prose">
+      <h2 id="releases">Release philosophy</h2>
+      <p>
+        Ennoia plans to train its own foundation models from scratch. Any experimental derivatives of third-party models will
+        be identified separately, with their base model and applicable license terms documented.
+      </p>
+      <p>
+        Open-weight releases provide downloadable weights for self-hosting under each model’s release terms. Fully
+        open-source models also require the materials and permissions needed to study, modify, reproduce and share them.
+      </p>
+      <p>
+        We aim to publish training code, methodologies, data documentation and reproducible training pipelines
+        progressively as our research and infrastructure mature and funding becomes sustainable.
+      </p>
+    </div>
+    <p class="fields-lead">Planned materials for open-weight releases</p>
     <ol class="fields">
       {releaseFields.map((f, i) => (
         <li>

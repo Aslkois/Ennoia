@@ -1,7 +1,7 @@
 {
   "name": "Ennoia",
   "short_name": "Ennoia",
-  "description": "Independent research into model architecture and computational efficiency.",
+  "description": "Independent AI research into computational efficiency, with open weights as a first step toward open source.",
   "start_url": "./",
   "display": "browser",
   "background_color": "#FAFAFA",
