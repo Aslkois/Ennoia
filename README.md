@@ -1,22 +1,20 @@
 # Ennoia
 
-Ennoia is an independent AI research project focused on improving model capability relative to computational cost. We plan to release models with open weights first and work toward fully open-source releases.
-
-The project investigates whether more efficient architectures, training methods, and inference mechanisms can make capable AI accessible on smaller computing systems.
+Ennoia is an independent AI research project investigating model capability relative to training and inference costs. The goal is to run capable models on smaller computing systems. Initial releases will have open weights, with fully open-source releases as a longer-term goal.
 
 ## Models
 
-The initial objective is to develop the most capable and computationally efficient model achievable with the research and resources available. Model size will be determined by research findings, architectural requirements, and available computation, not by predetermined capability tiers.
+Model size will depend on experimental results, architectural requirements and available compute, rather than predetermined capability tiers.
 
-Ennoia plans to train its own foundation models from scratch. Any experimental derivatives of third-party models will be identified separately, with their base model and applicable license terms documented.
+The plan is to train foundation models from scratch. Experiments based on third-party models will be identified separately, with their base models and licenses documented.
 
 ### Release philosophy
 
 Initial releases will provide downloadable weights and deployment documentation for self-hosting under each model's release terms. Fully open-source models also require the materials and permissions needed to study, modify, reproduce, and share them.
 
-We aim to publish training code, methodologies, data documentation, and reproducible training pipelines progressively as our research and infrastructure mature and funding becomes sustainable.
+Training code, methods, dataset documentation and reproducible training pipelines are intended for publication as research progresses and infrastructure and funding permit.
 
-We plan to charge for hosted access and managed infrastructure. The same model capabilities will be available through self-hosting.
+Hosted access and managed infrastructure are planned as paid services. The same model capabilities will be available for self-hosting.
 
 ### Naming
 
@@ -36,11 +34,9 @@ Parameter count is a technical specification, not a measure of intelligence or a
 
 All models share the Ennoia identity: the Noetic Spiral, the lowercase `ennoia` wordmark, and deep violet `#65508B`. Models are distinguished by their names and published technical specifications, not by individual logos.
 
-Earlier drafts of this README proposed four named tiers (Ennoia Doxa, Logos, Gnosis, and Sophia). That naming has been superseded by the convention above.
-
 ## Development
 
-This repository is intended to house Ennoia's model implementation as the code becomes ready to publish, including:
+Planned implementation:
 
 - Model architectures and shared components
 - Tokenization and data processing
@@ -54,7 +50,7 @@ Architectural decisions will be guided by research and reproducible experiments 
 
 Foundational research is maintained separately in [AI-Research](https://github.com/Aslkois/AI-Research).
 
-Ennoia will serve as the implementation of validated research findings, with particular emphasis on model quality relative to training compute, inference compute, and memory requirements.
+Research findings will be implemented here once validated. Experiments focus on model quality relative to training compute, inference compute and memory requirements.
 
 ## Status
 
